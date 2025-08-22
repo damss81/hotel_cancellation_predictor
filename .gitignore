@@ -1,0 +1,10 @@
+# Environnements
+.venv/
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Données locales
+data/
