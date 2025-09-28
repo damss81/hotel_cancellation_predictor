@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="8f74ce03-d332-44c8-a62c-00c0812f5daf" name="Changes" comment="update Dataprocessing pour inclure la dépulication des lignes de reservations par le calcul des médianes&#10;&#10;Suppression des colonnes inutiles&#10;Suppression des lignes avec NAN sur colonnes 'Price', 'CompPrixMedian_median', 'price_ratio_median',&quot;CompPrixMin&quot;,&quot;CompPrixMax&quot;,&quot;CompPrixMedian&quot;,&quot;price_ratio&quot;&#10;&#10;Filtrage des outliers&#10;&#10;Filtrages des leadtimes &lt;= 60jours">
+      <change beforePath="$PROJECT_DIR$/notebooks/RawDataProcessing/RawDataProcessing_904.ipynb" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Jupyter Notebook" />
+      </list>
+    </option>
+  </component>
+  <component name="FlaskConsoleOptions" custom-start-script="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass">
+    <envs>
+      <env key="FLASK_APP" value="app" />
+    </envs>
+    <option name="myCustomStartScript" value="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass" />
+    <option name="myEnvs">
+      <map>
+        <entry key="FLASK_APP" value="app" />
+      </map>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7
+}</component>
+  <component name="ProjectId" id="31erFnpvyyiWjwhRqPJkLjdLFtJ" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_MARK_IGNORED_FILES_AS_EXCLUDED&quot;: &quot;true&quot;,
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/jean/PycharmProjects/JAN25_EAXESS&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;memory.settings&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/data/sandbox jva" />
+      <recent name="$PROJECT_DIR$/data/sandbox jva/mlruns" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/data/sandbox jva/" />
+      <recent name="$PROJECT_DIR$/data/processed" />
+      <recent name="$PROJECT_DIR$" />
+      <recent name="$PROJECT_DIR$/data/sandbox jva/mlruns" />
+      <recent name="$PROJECT_DIR$/data" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-9c94529fcfe0-JavaScript-PY-252.26199.168" />
+        <option value="bundled-python-sdk-b3d66beaba9a-c6efb3732140-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-252.26199.168" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="8f74ce03-d332-44c8-a62c-00c0812f5daf" name="Changes" comment="" />
+      <created>1755895278036</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1755895278036</updated>
+      <workItem from="1755895279072" duration="2248000" />
+      <workItem from="1755947679929" duration="886000" />
+      <workItem from="1755954977977" duration="1602000" />
+      <workItem from="1755966010268" duration="5284000" />
+      <workItem from="1755971612064" duration="102000" />
+      <workItem from="1755971731306" duration="1069000" />
+      <workItem from="1755973786475" duration="1774000" />
+      <workItem from="1756026519590" duration="34000" />
+      <workItem from="1756026560525" duration="11706000" />
+      <workItem from="1756058752637" duration="8658000" />
+      <workItem from="1756132009619" duration="17000" />
+      <workItem from="1756545804214" duration="1591000" />
+      <workItem from="1756562482388" duration="7202000" />
+      <workItem from="1756569907400" duration="2290000" />
+      <workItem from="1756572258696" duration="2679000" />
+      <workItem from="1756751200518" duration="7163000" />
+      <workItem from="1756916221336" duration="2139000" />
+      <workItem from="1756919229740" duration="622000" />
+      <workItem from="1756983412887" duration="38000" />
+      <workItem from="1756988671061" duration="944000" />
+      <workItem from="1756991361480" duration="28000" />
+      <workItem from="1756991396603" duration="363000" />
+      <workItem from="1757065763748" duration="668000" />
+      <workItem from="1757066480938" duration="61000" />
+      <workItem from="1757087740132" duration="5378000" />
+      <workItem from="1757143885155" duration="4540000" />
+      <workItem from="1757148569412" duration="4080000" />
+      <workItem from="1757781019919" duration="13000" />
+      <workItem from="1758381247144" duration="278000" />
+      <workItem from="1758381539766" duration="4029000" />
+      <workItem from="1758467784571" duration="20000" />
+      <workItem from="1758886161470" duration="266000" />
+      <workItem from="1759044139824" duration="42000" />
+      <workItem from="1759044191596" duration="1240000" />
+    </task>
+    <task id="LOCAL-00001" summary="Ajout notebook rawdataprocessing">
+      <option name="closed" value="true" />
+      <created>1755896159615</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1755896159615</updated>
+    </task>
+    <task id="LOCAL-00002" summary="update requirements.txt">
+      <option name="closed" value="true" />
+      <created>1755896506757</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1755896506757</updated>
+    </task>
+    <task id="LOCAL-00003" summary="update requirements.txt">
+      <option name="closed" value="true" />
+      <created>1755896812857</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1755896812857</updated>
+    </task>
+    <task id="LOCAL-00004" summary="update requirements.txt">
+      <option name="closed" value="true" />
+      <created>1755896842146</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1755896842146</updated>
+    </task>
+    <task id="LOCAL-00005" summary="update requirements.txt">
+      <option name="closed" value="true" />
+      <created>1756058807602</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1756058807602</updated>
+    </task>
+    <task id="LOCAL-00006" summary="update requirements.txt">
+      <option name="closed" value="true" />
+      <created>1756058829657</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1756058829657</updated>
+    </task>
+    <task id="LOCAL-00007" summary="update Dataprocessing pour inclure la dépulication des lignes de reservations par le calcul des médianes&#10;&#10;Suppression des colonnes inutiles&#10;Suppression des lignes avec NAN sur colonnes 'Price', 'CompPrixMedian_median', 'price_ratio_median',&quot;CompPrixMin&quot;,&quot;CompPrixMax&quot;,&quot;CompPrixMedian&quot;,&quot;price_ratio&quot;&#10;&#10;Filtrage des outliers&#10;&#10;Filtrages des leadtimes &lt;= 60jours">
+      <option name="closed" value="true" />
+      <created>1758385122364</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1758385122364</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Ajout notebook rawdataprocessing" />
+    <MESSAGE value="update requirements.txt" />
+    <MESSAGE value="update Dataprocessing pour inclure la dépulication des lignes de reservations par le calcul des médianes&#10;&#10;Suppression des colonnes inutiles&#10;Suppression des lignes avec NAN sur colonnes 'Price', 'CompPrixMedian_median', 'price_ratio_median',&quot;CompPrixMin&quot;,&quot;CompPrixMax&quot;,&quot;CompPrixMedian&quot;,&quot;price_ratio&quot;&#10;&#10;Filtrage des outliers&#10;&#10;Filtrages des leadtimes &lt;= 60jours" />
+    <option name="LAST_COMMIT_MESSAGE" value="update Dataprocessing pour inclure la dépulication des lignes de reservations par le calcul des médianes&#10;&#10;Suppression des colonnes inutiles&#10;Suppression des lignes avec NAN sur colonnes 'Price', 'CompPrixMedian_median', 'price_ratio_median',&quot;CompPrixMin&quot;,&quot;CompPrixMax&quot;,&quot;CompPrixMedian&quot;,&quot;price_ratio&quot;&#10;&#10;Filtrage des outliers&#10;&#10;Filtrages des leadtimes &lt;= 60jours" />
+  </component>
+</project>
