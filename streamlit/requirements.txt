@@ -1,0 +1,26 @@
+# Application Streamlit - Prédiction des annulations d'hôtel
+# Fichier de dépendances Python
+
+# Framework principal
+streamlit>=1.28.0
+
+# Manipulation de données
+pandas>=2.0.0
+numpy>=1.24.0
+pyarrow>=12.0.0  # Pour la lecture des fichiers parquet
+
+# Visualisation
+plotly>=5.14.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Machine Learning (pour les pages futures)
+scikit-learn>=1.3.0
+xgboost>=1.7.0
+lightgbm>=4.0.0
+
+# Interprétation des modèles (pour les pages futures)
+shap>=0.42.0
+
+# Utilitaires
+python-dateutil>=2.8.0
