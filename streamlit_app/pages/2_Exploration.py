@@ -9,6 +9,7 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+import numpy as np
 
 # Import des fonctions utilitaires
 import sys
@@ -55,7 +56,7 @@ st.markdown("---")
 # Chargement automatique des données
 # Remplacez "data_exploration.parquet" par le nom de votre fichier
 try:
-    df = load_data("data_exploration.parquet")
+    df = load_data("DataCompleteExactFiltered_H22.parquet")#data_exploration.parquet")
 except:
     st.warning("Fichier 'data_exploration.parquet' non trouvé. Utilisation de données d'exemple.")
     # Créer un DataFrame d'exemple pour la démo
@@ -65,17 +66,74 @@ except:
         'categorie': ['A', 'B', 'C'] * 33 + ['A']
     })
 
+
+# Fonctions avec cache pour optimisation
+@st.cache_data
+def compute_statistics(_df):
+    """Calcule les statistiques descriptives (mise en cache)"""
+    return _df.describe()
+
+@st.cache_data
+def compute_missing_values(_df):
+    """Calcule les valeurs manquantes (mise en cache)"""
+    missing = _df.isnull().sum()
+    if missing.sum() > 0:
+        missing_df = pd.DataFrame({
+            'Colonne': missing.index,
+            'Valeurs Manquantes': missing.values,
+            'Pourcentage': (missing.values / len(_df) * 100).round(2)
+        }).query('`Valeurs Manquantes` > 0')
+        return missing_df
+    return None
+
+@st.cache_resource
+def plot_distribution_histbox(_df, column_name):
+    """Crée un histogramme et un boxplot (mise en cache)"""
+    df = _df
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8))
+    sns.histplot(data=df, x=column_name, kde=True, ax=ax1)
+    ax1.set_title(f"Distribution de {column_name}")
+    ax1.set_xlabel(column_name)
+    ax1.set_ylabel("Fréquence")
+    sns.boxplot(data=df, x=column_name, ax=ax2)
+    ax2.set_title(f"Boxplot de {column_name}")
+    ax2.set_xlabel(column_name)
+    plt.tight_layout()
+    return fig
+
+@st.cache_resource
+def plot_correlation_heatmap(_df):
+    """Crée une heatmap de corrélation (mise en cache)"""
+    df = _df
+    numeric_df = df.select_dtypes(include=['int64', 'float64'])
+    corr_matrix = numeric_df.corr()
+    fig, ax = plt.subplots(figsize=(10, 8))
+    sns.heatmap(corr_matrix, annot=True, fmt='.2f', cmap='RdBu_r', 
+                center=0, square=True, linewidths=1, 
+                cbar_kws={"shrink": 0.8}, ax=ax)
+    ax.set_title("Matrice de Corrélation", fontsize=14, fontweight='bold')
+    plt.tight_layout()
+    return fig
+
+
 # ========================================
 # Section 1: Volumétrie des données
 # ========================================
-st.header("Volumétrie des Données")
+st.header("Informations sur les Données")
 
 display_data_info(df)
 
 with st.expander("Aperçu des données brutes"):
     st.dataframe(df.head(20), use_container_width=True)
 
+st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    Le dataset analysé dans cette application correspond à une version mergée des différents fichiers, des nettoyages de base ont déjà effectués. De plus, nous avons procéder à une consolidation des annulations en vérifiant que chaque réservations correspondait à deux lignes avec le même identifiant et un statut différent 'C' puis 'S' à une date de réservation postérieure. <br>
+    </div>
+    """, unsafe_allow_html=True)
+
 st.markdown("---")
+
 
 # ========================================
 # Section 2: Analyse Descriptive
@@ -83,89 +141,35 @@ st.markdown("---")
 st.header("Analyse Descriptive")
 
 # Tabs pour organiser les analyses
-tab1, tab2, tab3 = st.tabs(["Statistiques", "Distributions", "Corrélations"])
+tab1, tab2 = st.tabs(["Statistiques", "Distributions"])
 
 with tab1:
     st.subheader("Statistiques Descriptives")
-
-    # Afficher les statistiques descriptives
-    st.dataframe(df.describe(), use_container_width=True)
+    
+    # Utilisation de la fonction avec cache
+    stats_df = compute_statistics(df)
+    st.dataframe(stats_df, use_container_width=True)
 
     # Informations sur les valeurs manquantes
     st.subheader("Valeurs Manquantes")
-    missing = df.isnull().sum()
-    if missing.sum() > 0:
-        missing_df = pd.DataFrame({
-            'Colonne': missing.index,
-            'Valeurs Manquantes': missing.values,
-            'Pourcentage': (missing.values / len(df) * 100).round(2)
-        }).query('`Valeurs Manquantes` > 0')
+    missing_df = compute_missing_values(df)
+    
+    if missing_df is not None:
         st.dataframe(missing_df, use_container_width=True)
     else:
         st.success("Aucune valeur manquante détectée")
 
 with tab2:
     st.subheader("Distributions des Variables")
-
-    # Exemple de visualisation - À REMPLACER par vos propres fonctions
-    # ============================================================
-    # INTÉGRATION DE VOS FONCTIONS DE VISUALISATION ICI
-    # ============================================================
-
-    # Exemple 1: Histogramme
-    # Remplacez ceci par votre propre fonction
+    
     numeric_cols = df.select_dtypes(include=['int64', 'float64']).columns.tolist()
     if numeric_cols:
         selected_col = st.selectbox("Sélectionnez une variable numérique", numeric_cols)
-
-        # Créer une figure avec 2 sous-graphiques (histogramme + boxplot)
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8))
-
-        # Histogramme
-        sns.histplot(data=df, x=selected_col, kde=True, ax=ax1)
-        ax1.set_title(f"Distribution de {selected_col}")
-        ax1.set_xlabel(selected_col)
-        ax1.set_ylabel("Fréquence")
-
-        # Boxplot
-        sns.boxplot(data=df, x=selected_col, ax=ax2)
-        ax2.set_title(f"Boxplot de {selected_col}")
-        ax2.set_xlabel(selected_col)
-
-        plt.tight_layout()
+        
+        # Utilisation de la fonction avec cache
+        fig = plot_distribution_histbox(df, selected_col)
         st.pyplot(fig)
         plt.close()
-
-    # Exemple 2: Box plots
-    # Vous pouvez appeler vos fonctions comme ceci:
-    # plot_distribution(df)  # Votre fonction personnalisée
-
-with tab3:
-    st.subheader("Matrice de Corrélations")
-
-    # Exemple de matrice de corrélation
-    numeric_df = df.select_dtypes(include=['int64', 'float64'])
-    if len(numeric_df.columns) > 1:
-        corr_matrix = numeric_df.corr()
-
-        fig, ax = plt.subplots(figsize=(10, 8))
-        sns.heatmap(
-            corr_matrix,
-            annot=True,
-            fmt='.2f',
-            cmap='RdBu_r',
-            center=0,
-            square=True,
-            linewidths=1,
-            cbar_kws={"shrink": 0.8},
-            ax=ax
-        )
-        ax.set_title("Matrice de Corrélation", fontsize=14, fontweight='bold')
-        plt.tight_layout()
-        st.pyplot(fig)
-        plt.close()
-    else:
-        st.info("Pas assez de variables numériques pour calculer les corrélations")
 
 st.markdown("---")
 
@@ -175,9 +179,10 @@ st.markdown("---")
 st.header("Visualisations Approfondies")
 
 @st.cache_resource
-def plot_reservation_status_distribution(df, col="is_cancelled"):
+def plot_reservation_status_distribution(_df, col="is_cancelled"):
    # Trace la répartition des réservations annulées et maintenues.
-
+    df = _df
+    print("CALCUL EN COURS")
     # Comptes et pourcentages
     counts = df[col].value_counts()
     percentages = df[col].value_counts(normalize=True) * 100
@@ -203,11 +208,12 @@ def plot_reservation_status_distribution(df, col="is_cancelled"):
     return fig
 
 @st.cache_resource
-def plot_lead_time_cancellation(df, col_lead="lead_time", col_cancel="is_cancelled"):
+def plot_lead_time_cancellation(_df, col_lead="lead_time", col_cancel="is_cancelled"):
     # Trace un histogramme du nombre de réservations maintenues et annulées
     # selon des catégories de délai de réservation (lead_time), avec annotation
     # du taux d'annulation au-dessus des barres.
-
+    df = _df
+    print("CALCUL EN COURS")
     # Définition des intervalles (bins)
     bins = [0, 7, 14, 30, 60, 90, 180, 365, df[col_lead].max()]
     labels = ["0-7j", "8-14j", "15-30j", "31-60j", "61-90j", "91-180j", "181-365j", ">365j"]
@@ -260,13 +266,14 @@ def plot_lead_time_cancellation(df, col_lead="lead_time", col_cancel="is_cancell
     return fig
 
 @st.cache_resource
-def plot_lead_time_cancellation_combined(df, col_lead="lead_time", col_cancel="is_cancelled"):
+def plot_lead_time_cancellation_combined(_df, col_lead="lead_time", col_cancel="is_cancelled"):
     """
     Trace un graphique combiné avec :
     - Axe gauche : volume des réservations (barres empilées ou groupées)
     - Axe droit : taux d'annulation (courbe)
     """
-    
+    df = _df
+    print("CALCUL EN COURS")
     # Définition des intervalles (bins)
     bins = [0, 7, 14, 30, 60, 90, 180, 365, df[col_lead].max()]
     labels = ["0-7j", "8-14j", "15-30j", "31-60j", "61-90j", "91-180j", "181-365j", ">365j"]
@@ -353,10 +360,11 @@ def plot_lead_time_cancellation_combined(df, col_lead="lead_time", col_cancel="i
     return fig
 
 @st.cache_resource
-def plot_cancel_rate_by_channel(df, channels):
+def plot_cancel_rate_by_channel(_df, channels):
     #  Trace le volume de réservations maintenues et annulées par canal
     #  avec le taux d'annulation annoté.
-    
+    df = _df
+    print("CALCUL EN COURS")
     data = []
 
     for canal in channels:
@@ -404,10 +412,42 @@ def plot_cancel_rate_by_channel(df, channels):
 
     return fig
 
+@st.cache_resource
+def plot_cancel_rate_by_stars(_df, col_cancelled="is_cancelled"):
+    df = _df    
+    print("CALCUL EN COURS")
+    fig, ax = create_figure()
+    
+    ax = sns.boxplot(
+        data=df,
+        x="NbEtoiles",
+        y="cancellation_time",
+        palette="Oranges"
+    )
+
+    plt.title("Distribution du délai d'annulation par nombre d'étoiles")
+    plt.xlabel("Nombre d'étoiles")
+    plt.ylabel("Délai d'annulation (jours)")
+    plt.ylim(0, 250)  # limite l'axe des Y
+
+    # Calculer et annoter la médiane pour chaque groupe
+    grouped = df.groupby("NbEtoiles")["cancellation_time"].median()
+    for i, nb_etoiles in enumerate(sorted(df["NbEtoiles"].unique())):
+        median_val = grouped.loc[nb_etoiles]
+        ax.text(
+            i, 
+            median_val + 2,  # légèrement au-dessus de la médiane
+            f"{median_val:.1f}", 
+            ha='center', va='bottom', color='black', fontweight='bold'
+        )
+
+    return fig
+
 #@st.cache_resource
 # il y a une erreur dans la fonction suivante (à corriger)
 def plot_repartion_hotels_by_dpt(_df):
-
+    df = _df
+    print("CALCUL EN COURS")
     # Calcul du nombre de réservations par catégorie et statut
     cat_counts = (
         df.groupby(["lead_time_cat", "is_cancelled"])
@@ -447,8 +487,10 @@ def plot_repartion_hotels_by_dpt(_df):
     return fig
 
 @st.cache_resource
-def plot_repartition_hotels_dept_75_91(df):
-    df_hotel = df.copy()
+def plot_repartition_hotels_dept_75_91(_df):
+    df_hotel = _df
+    print("CALCUL EN COURS")
+    #df_hotel = df.copy()
     df_hotel["Statut"] = df_hotel["is_cancelled"].map({True: "Annulée", False: "Maintenue"})
 
     # Ne garder que Paris (75xxx) et Essonne (91xxx)
@@ -560,8 +602,10 @@ def plot_repartition_hotels_dept_75_91(df):
     return fig
 
 @st.cache_resource
-def plot_repartition_hotels_by_dpt_by_stars(df, exclude_depts=None):
-    df_hotel = df.copy()
+def plot_repartition_hotels_by_dpt_by_stars(_df, exclude_depts=None):
+    df_hotel = _df
+    #df_hotel = df.copy()
+    print("CALCUL EN COURS")
     
     # Extraire le département (2 premiers chiffres du code postal)
     df_hotel["Departement"] = df_hotel["CodePostal"].astype(str).str[:2]
@@ -620,7 +664,9 @@ def plot_repartition_hotels_by_dpt_by_stars(df, exclude_depts=None):
     return fig
 
 @st.cache_resource
-def plot_hotels_by_stars(df):
+def plot_hotels_by_stars(_df):
+    df = _df
+    print("CALCUL EN COURS")
     # Compter le nombre d'hôtels uniques par nombre d'étoiles
     hotels_by_stars = df.groupby('NbEtoiles')['hotCode'].nunique().reset_index()
     hotels_by_stars.columns = ['NbEtoiles', 'Nombre_Hotels']
@@ -660,7 +706,9 @@ def plot_hotels_by_stars(df):
     return fig
 
 @st.cache_resource
-def plot_negative_lead_time_seaborn(df):
+def plot_negative_lead_time_seaborn(_df):
+    df = _df
+    print("CALCUL EN COURS")
     # Filtrer et catégoriser
     df_negative = df[df['lead_time'] < 0].copy()
     df_negative['lead_time_abs'] = df_negative['lead_time'].abs()
@@ -702,8 +750,10 @@ def plot_negative_lead_time_seaborn(df):
     return fig
 
 @st.cache_resource
-def plot_no_show(df):
-    df_copy = df.copy()
+def plot_no_show(_df):
+    df_copy = _df
+    #df_copy = df.copy()
+    print("CALCUL EN COURS")
 
     # Construire les labels
     def build_label(row):
@@ -750,151 +800,394 @@ def plot_no_show(df):
     plt.ylim(0, hotel_stats["no_show_rate"].max() + 5)
     return fig
 
+@st.cache_resource
+def plot_price_ratio_by_hotels(_df,target_hotcode = "0DX" ):   
+    df = _df   
+    room_type = "DOUBLE"
+    print("CALCUL EN COURS")
 
-st.subheader("Répartition géographique des 22 hôtels")
-st.markdown("""
-    <div style='font-size:22px; line-height:1.6'>
-    Nous observons 7 hôtels hors d'Ile de France, 13 à Paris et 2 dans l'Essonne. <br>
-    </div>
-    """, unsafe_allow_html=True)
-viz_col1, viz_col2 = st.columns(2)
+    # Filtrage des données
 
-with viz_col1:
-    fig = plot_repartition_hotels_by_dpt_by_stars(df, exclude_depts=['75','91'])
-    st.pyplot(fig)
+    df_cancel = df[
+        (df["hotCode"] == target_hotcode) &
+        (df["RoomTypesAgr"].str.contains(room_type, case=False, na=False)) &
+        (df["is_cancelled"] == True)
+    ].copy()
 
-with viz_col2:   
-    fig = plot_repartition_hotels_dept_75_91(df)
-    st.pyplot(fig)
+    # Vérifier que 'Date' est bien au format datetime
+    df_cancel["Date"] = pd.to_datetime(df_cancel["Date"], errors="coerce")
 
+    # Supprimer les valeurs aberrantes
+    df_cancel = df_cancel[df_cancel["price_ratio"].between(0.1, 5)]
 
-viz_col3, viz_col4 = st.columns(2)
+    # Créer une colonne Mois-année
+    df_cancel["Mois"] = df_cancel["Date"].dt.to_period("M").astype(str)
 
-with viz_col3:
-    fig = plot_hotels_by_stars(df)
-    st.pyplot(fig)
-
-with viz_col4:
-    # Extraire département
-    df["departement"] = df["CodePostal"].str[:2]
-    # Compter les hôtels uniques par département et nombre d’étoiles
-    hotels_per_dep_star = (
-        df.groupby(["departement", "NbEtoiles"])["hotCode"]
-        .nunique()
-        .reset_index(name="nb_hotels")
+    # Trier chronologiquement les mois
+    df_cancel["Mois"] = pd.Categorical(
+        df_cancel["Mois"],
+        categories=sorted(df_cancel["Mois"].unique()),
+        ordered=True
     )
-    st.write(hotels_per_dep_star)
 
-st.markdown("---")
-
-st.subheader('Analyse du déséquilibre des classes')
-
-viz_col1, viz_col2 = st.columns(2)
-
-with viz_col1:
-    fig = plot_reservation_status_distribution(df, col='is_cancelled')
-    #fig = plot_repartion_hotels_by_dpt(df)
-    st.pyplot(fig)  
-
-with viz_col2:
-    st.markdown('')
-    st.markdown("""
-    <div style='font-size:22px; line-height:1.6'>
-    Le taux d'annulation est de 27,6%, nous avons donc un déséquilibre. Afin de modéliser nous devrons appliqué des méthodes de réquilibrages afin de ne pas introduire un biais dans le modèle<br>
-    </div>
-    """, unsafe_allow_html=True)
+    print(f"{len(df_cancel)} réservations annulées pour {room_type} — Hôtel {target_hotcode}")
 
 
-st.markdown("---")
+    # graphique
+    fig, ax = create_figure()
+    sns.boxplot(
+        data=df_cancel,
+        x="Mois",
+        y="price_ratio",
+        color="#fc8d62",
+        showmeans=True,
+        meanprops={"marker": "o", "markerfacecolor": "white", "markeredgecolor": "black"}
+    )
 
-st.subheader("Analyse du délai d'anticipation (lead_time)")
+    plt.title(f"Hôtel {target_hotcode} — Chambres {room_type}\nDistribution du Price Ratio au moment de l’annulation")
+    plt.xlabel("Mois de réservation (Date d'annulation)")
+    plt.ylabel("Price Ratio (prix / prix median des concurrents)")
+    plt.xticks(rotation=45, ha='right')
+    plt.grid(axis='y', linestyle="--", alpha=0.5)
+    return fig
 
-viz_col1, viz_col2 = st.columns(2)
+@st.cache_resource
+def plot_ratiocombined_by_hotels(_df, target_hotcode, room_type="DOUBLE"):
+    df = _df
+    #  Trace l'évolution mensuelle du ratio de prix, du taux de disponibilité 
+    # et du taux d'annulation pour un hôtel donné.
+    print("CALCUL EN COURS")
 
-with viz_col1:
-    #st.subheader("Analyse du lead time")
-    #st.write("blablabla")
+    # Filtrage des données (toutes les réservations)
+    df_filtered = df[
+        (df["hotCode"] == target_hotcode) &
+        (df["RoomTypesAgr"].str.contains(room_type, case=False, na=False))
+    ].copy()
     
-    fig = plot_lead_time_cancellation_combined(df, col_lead="lead_time", col_cancel="is_cancelled")
-    st.pyplot(fig) 
-   
-
-with viz_col2:
-    st.subheader("Analyse du lead time")
+    df_filtered = df_filtered.dropna(subset=["Date", "Price", "CompPrixMedian", "available_rate"])
+    df_filtered["Date"] = pd.to_datetime(df_filtered["Date"], errors="coerce")
+    df_filtered["Mois"] = df_filtered["Date"].dt.to_period("M").astype(str)
     
-    st.write("")
-
-    st.markdown("""
-    <div style='font-size:22px; line-height:1.6'>
-    Nous constatons qu'il existe une relation quasi-linéaire du délai de réservation sur le taux d'annulation. Cela semble très cohérent, les réservations lointianes sont plus incertaines<br>
+    # Agrégation mensuelle
+    df_monthly = (
+        df_filtered
+        .groupby("Mois")
+        .agg(
+            median_price=("Price", "median"),
+            median_market=("CompPrixMedian", "median"),
+            available_rate_mean=("available_rate", "mean"),
+            cancellation_count=("is_cancelled", "sum"),
+            total_count=("Id", "count")
+        )
+        .reset_index()
+    )
     
-    Cela est confirmé par un test de student<br>
+    # Calcul du ratio Price / CompPrixMedian
+    df_monthly["Price_to_MarketRatio"] = df_monthly["median_price"] / df_monthly["median_market"]
     
-    Il y a également des réservations qui sont annulés 1 à 2 jours après la date d'arrivée, nous attribuons cela à des no_shows<br>
-    </div>
-    """, unsafe_allow_html=True)
-
+    # Calcul du taux d'annulation
+    df_monthly["cancellation_rate"] = df_monthly["cancellation_count"] / df_monthly["total_count"]
     
-    #fig = plot_lead_time_cancellation_combined(df, col_lead="lead_time", col_cancel="is_cancelled")
-    # st.pyplot(fig)
-    # plt.close()
+    # Trier les mois chronologiquement
+    df_monthly["Mois"] = pd.Categorical(
+        df_monthly["Mois"],
+        categories=sorted(df_monthly["Mois"].unique()),
+        ordered=True
+    )
+    df_monthly = df_monthly.sort_values("Mois")
+    
+    # Tracé avec un seul axe
+    fig, ax = plt.subplots(figsize=(12, 6))
+    
+    # Courbe 1 : Price Ratio (échelle différente, on va la normaliser visuellement)
+    ax_ratio = ax #ax.twinx()  # Axe pour le ratio (à droite, invisible)
+    line1 = ax_ratio.plot(
+        df_monthly["Mois"].astype(str),
+        df_monthly["Price_to_MarketRatio"],
+        marker="o",
+        color="#fc8d62",
+        linewidth=2.5,
+        label="Ratio Prix"
+    )
+    ax_ratio.set_ylabel("Ratio Prix", color="#fc8d62")
+    ax_ratio.tick_params(axis="y", labelcolor="#fc8d62")
+    ax_ratio.axhline(1.0, color="gray", linestyle="--", alpha=0.7)
+    
+    # Courbe 2 : Taux de disponibilité (axe gauche)
+    line2 = ax.plot(
+        df_monthly["Mois"].astype(str),
+        df_monthly["available_rate_mean"],
+        marker="s",
+        color="#66c2a5",
+        linewidth=2.5,
+        label="Taux de disponibilité marché"
+    )
+    
+    # Courbe 3 : Taux d'annulation (axe gauche, même échelle)
+    line3 = ax.plot(
+        df_monthly["Mois"].astype(str),
+        df_monthly["cancellation_rate"],
+        marker="^",
+        color="#e41a1c",
+        linewidth=2.5,
+        label="Taux d'annulation"
+    )
+    
+    # Configuration de l'axe principal (gauche)
+    ax.set_ylabel("Taux", fontsize=12, fontweight="bold",color="black")
+    ax.set_xlabel("Mois", fontsize=12, fontweight="bold",color="black")
+    ax.set_ylim(0, 1.5)  # Les taux vont de 0 à 1
+    ax.tick_params(axis="y")
+    
+    # Titre et légende
+    plt.title(
+        f"Hôtel {target_hotcode} — Évolution mensuelle\nRatio de prix, Taux de disponibilité et Taux d'annulation",
+        fontsize=14,
+        fontweight="bold"
+    )
+    
+    # Légende combinée avec cadre
+    lines = line1 + line2 + line3
+    labels = [l.get_label() for l in lines]
+    ax.legend(
+        lines, 
+        labels, 
+        loc='upper left',
+        frameon=True,
+        fancybox=True,
+        shadow=True,
+        fontsize=10
+    )
+    
+    # Rotation des étiquettes de l'axe x
+    plt.xticks(rotation=45, ha='right')
+    plt.yticks(color="black")
+    plt.grid(axis='y', linestyle='--', alpha=0.5)
+    plt.tight_layout()
+    
+    return fig
 
 
-st.markdown("---")
-
-st.subheader('Analyse des No Show')
-
-viz_col1, viz_col2 = st.columns(2)
-
-with viz_col1:
-    fig = plot_negative_lead_time_seaborn(df)
+    """
+    Analyse la corrélation de Pearson entre le ratio de prix, 
+    le taux de disponibilité et le taux d'annulation.
+    
+    Parameters:
+    -----------
+    df : DataFrame
+        Le DataFrame contenant les données
+    target_hotcode : str
+        Le code de l'hôtel à analyser
+    room_type : str
+        Le type de chambre (par défaut "DOUBLE")
+    """
+    
+    # Filtrage des données
+    df_filtered = df[
+        (df["hotCode"] == target_hotcode) &
+        (df["RoomTypesAgr"].str.contains(room_type, case=False, na=False))
+    ].copy()
+    
+    df_filtered = df_filtered.dropna(subset=["Date", "Price", "CompPrixMedian", "available_rate"])
+    df_filtered["Date"] = pd.to_datetime(df_filtered["Date"], errors="coerce")
+    df_filtered["Mois"] = df_filtered["Date"].dt.to_period("M").astype(str)
+    
+    # Agrégation mensuelle
+    df_monthly = (
+        df_filtered
+        .groupby("Mois")
+        .agg(
+            median_price=("Price", "median"),
+            median_market=("CompPrixMedian", "median"),
+            available_rate_mean=("available_rate", "mean"),
+            cancellation_count=("is_cancelled", "sum"),
+            total_count=("Id", "count")
+        )
+        .reset_index()
+    )
+    
+    # Calculs
+    df_monthly["Price_to_MarketRatio"] = df_monthly["median_price"] / df_monthly["median_market"]
+    df_monthly["cancellation_rate"] = df_monthly["cancellation_count"] / df_monthly["total_count"]
+    
+    # Calcul des corrélations de Pearson
+    corr_price_cancel, p_value_price = pearsonr(
+        df_monthly['Price_to_MarketRatio'], 
+        df_monthly['cancellation_rate']
+    )
+    
+    corr_avail_cancel, p_value_avail = pearsonr(
+        df_monthly['available_rate_mean'], 
+        df_monthly['cancellation_rate']
+    )
+    
+    # Affichage dans Streamlit
+    st.subheader("Analyse de corrélation de Pearson")
+    
+    # Métriques en colonnes
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        st.metric(
+            label="Ratio Prix vs Taux d'annulation",
+            value=f"{corr_price_cancel:.3f}",
+            delta=f"p-value: {p_value_price:.4f}"
+        )
+        
+        # Interprétation
+        if abs(corr_price_cancel) > 0.7:
+            strength = "forte"
+        elif abs(corr_price_cancel) > 0.3:
+            strength = "modérée"
+        else:
+            strength = "faible"
+        
+        direction = "positive" if corr_price_cancel > 0 else "négative"
+        significance = "Significative" if p_value_price < 0.05 else "Non significative"
+        
+        st.info(f"Corrélation **{strength}** et **{direction}**\n\n{significance} (α=0.05)")
+    
+    with col2:
+        st.metric(
+            label="Disponibilité vs Taux d'annulation",
+            value=f"{corr_avail_cancel:.3f}",
+            delta=f"p-value: {p_value_avail:.4f}"
+        )
+        
+        # Interprétation
+        if abs(corr_avail_cancel) > 0.7:
+            strength = "forte"
+        elif abs(corr_avail_cancel) > 0.3:
+            strength = "modérée"
+        else:
+            strength = "faible"
+        
+        direction = "positive" if corr_avail_cancel > 0 else "négative"
+        significance = "Significative" if p_value_avail < 0.05 else "Non significative"
+        
+        st.info(f"Corrélation **{strength}** et **{direction}**\n\n{significance} (α=0.05)")
+    
+    # Matrice de corrélation
+    st.subheader("Matrice de corrélation")
+    correlation_matrix = df_monthly[['Price_to_MarketRatio', 'available_rate_mean', 'cancellation_rate']].corr()
+    
+    # Renommer les colonnes pour l'affichage
+    correlation_matrix.columns = ['Ratio Prix', 'Taux Dispo.', 'Taux Annulation']
+    correlation_matrix.index = ['Ratio Prix', 'Taux Dispo.', 'Taux Annulation']
+    
+    fig_heatmap, ax = plt.subplots(figsize=(8, 6))
+    sns.heatmap(
+        correlation_matrix, 
+        annot=True,
+        fmt='.3f',
+        cmap='coolwarm',
+        center=0,
+        vmin=-1, 
+        vmax=1,
+        square=True,
+        linewidths=2,
+        cbar_kws={"shrink": 0.8},
+        ax=ax
+    )
+    plt.title('Matrice de corrélation de Pearson', fontsize=14, fontweight='bold', pad=20)
+    plt.tight_layout()
+    st.pyplot(fig_heatmap)
+    
+    # Scatter plots avec ligne de régression
+    st.subheader("Visualisation des corrélations")
+    
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    
+    # Plot 1 : Price Ratio vs Taux d'annulation
+    axes[0].scatter(
+        df_monthly['Price_to_MarketRatio'], 
+        df_monthly['cancellation_rate'], 
+        color='#fc8d62', 
+        s=100, 
+        alpha=0.7,
+        edgecolors='black',
+        linewidth=1
+    )
+    axes[0].set_xlabel('Ratio Prix / Médiane concurrents', fontweight='bold', fontsize=11)
+    axes[0].set_ylabel('Taux d\'annulation', fontweight='bold', fontsize=11)
+    axes[0].set_title(
+        f'Corrélation de Pearson: {corr_price_cancel:.3f}\n(p-value: {p_value_price:.4f})', 
+        fontweight='bold',
+        fontsize=12
+    )
+    
+    # Ligne de régression
+    z = np.polyfit(df_monthly['Price_to_MarketRatio'], df_monthly['cancellation_rate'], 1)
+    p = np.poly1d(z)
+    axes[0].plot(
+        df_monthly['Price_to_MarketRatio'], 
+        p(df_monthly['Price_to_MarketRatio']), 
+        "r--", 
+        alpha=0.8, 
+        linewidth=2,
+        label=f'y = {z[0]:.3f}x + {z[1]:.3f}'
+    )
+    axes[0].legend(loc='best')
+    axes[0].grid(alpha=0.3, linestyle='--')
+    
+    # Plot 2 : Available Rate vs Taux d'annulation
+    axes[1].scatter(
+        df_monthly['available_rate_mean'], 
+        df_monthly['cancellation_rate'], 
+        color='#66c2a5', 
+        s=100, 
+        alpha=0.7,
+        edgecolors='black',
+        linewidth=1
+    )
+    axes[1].set_xlabel('Taux de disponibilité moyen', fontweight='bold', fontsize=11)
+    axes[1].set_ylabel('Taux d\'annulation', fontweight='bold', fontsize=11)
+    axes[1].set_title(
+        f'Corrélation de Pearson: {corr_avail_cancel:.3f}\n(p-value: {p_value_avail:.4f})', 
+        fontweight='bold',
+        fontsize=12
+    )
+    
+    # Ligne de régression
+    z2 = np.polyfit(df_monthly['available_rate_mean'], df_monthly['cancellation_rate'], 1)
+    p2 = np.poly1d(z2)
+    axes[1].plot(
+        df_monthly['available_rate_mean'], 
+        p2(df_monthly['available_rate_mean']), 
+        "r--", 
+        alpha=0.8, 
+        linewidth=2,
+        label=f'y = {z2[0]:.3f}x + {z2[1]:.3f}'
+    )
+    axes[1].legend(loc='best')
+    axes[1].grid(alpha=0.3, linestyle='--')
+    
+    plt.tight_layout()
     st.pyplot(fig)
+    
+    # Explication
+    with st.expander("Comment interpréter ces résultats ?"):
+        st.markdown("""
+        **Coefficient de corrélation de Pearson (r) :**
+        - **r proche de 1** : forte corrélation positive (quand l'une augmente, l'autre augmente)
+        - **r proche de -1** : forte corrélation négative (quand l'une augmente, l'autre diminue)
+        - **r proche de 0** : pas de corrélation linéaire
+        
+        **Force de la corrélation :**
+        - |r| > 0.7 : corrélation forte
+        - 0.3 < |r| < 0.7 : corrélation modérée
+        - |r| < 0.3 : corrélation faible
+        
+        **P-value :**
+        - **p < 0.05** : la corrélation est statistiquement significative (on peut avoir confiance dans le résultat)
+        - **p ≥ 0.05** : la corrélation n'est pas statistiquement significative (pourrait être due au hasard)
+        """)
+    
+    return df_monthly, corr_price_cancel, corr_avail_cancel
 
-with viz_col2:
-    fig = plot_no_show(df)
-    st.pyplot(fig)
-
-st.subheader("Analyse des types et canaux de réservations")
-
-viz_col1, viz_col2, viz_col3 = st.columns(3)
-
-with viz_col1:
-    channels = ["Flex", "Promo", "Indiv"]
-    fig = plot_cancel_rate_by_channel(df, channels)
-    st.pyplot(fig) 
-
-with viz_col2:
-    channels = ["Groupe","Indiv"]
-    fig = plot_cancel_rate_by_channel(df, channels)
-    st.pyplot(fig) 
-
-with viz_col3:
-    st.subheader('Analyse des types de réservation ')
-    st.write("BLABLABLA \n")
-    st.write("BLABLABLA")
-
-viz_col1, viz_col2, viz_col3 = st.columns(3)
-
-with viz_col1:
-    channels  = ["Corpo","Dayuse","Loisir"]
-    fig = plot_cancel_rate_by_channel(df, channels)
-    st.pyplot(fig) 
-
-with viz_col2:
-    channels = ["Web","Direct","OTA","Corpo"]
-    fig = plot_cancel_rate_by_channel(df, channels)
-    st.pyplot(fig) 
-
-with viz_col3:
-    st.subheader('Analyse des canaux de réservation ')
-    st.write("BLABLABLA \n")
-    st.write("BLABLABLA")
-
-st.markdown("---")
-
-st.subheader("Analyse du type de chambres")
-
-def plot_cancel_rate_by_roomtype(df):
+@st.cache_resource
+def plot_cancel_rate_by_roomtype(_df):
+    df = _df
     # Trace le taux d'annulation par type de chambre agrégée
     # Nettoyage des données
     df_room = df.dropna(subset=["RoomTypesAgr"]).copy()
@@ -957,6 +1250,430 @@ def plot_cancel_rate_by_roomtype(df):
 
     return fig
 
+@st.cache_resource
+def plot_correlation_with_target(_df, target_col='is_cancelled'):
+    """
+    Crée un barplot des corrélations entre toutes les variables numériques et la variable cible.
+    """
+    df = _df
+    
+    # Sélectionner uniquement les colonnes numériques
+    numeric_df = df.select_dtypes(include=['int64', 'float64', 'bool'])
+    
+    # Calculer les corrélations avec la variable cible
+    if target_col in numeric_df.columns:
+        correlations = numeric_df.corr()[target_col].drop(target_col).sort_values(ascending=False)
+        
+        # Créer la figure
+        fig, ax = plt.subplots(figsize=(10, max(8, len(correlations) * 0.3)))
+        
+        # Couleurs selon le signe de la corrélation
+        colors = ['#e74c3c' if x < 0 else '#2ecc71' for x in correlations.values]
+        
+        # Barplot horizontal
+        ax.barh(range(len(correlations)), correlations.values, color=colors, alpha=0.8)
+        ax.set_yticks(range(len(correlations)))
+        ax.set_yticklabels(correlations.index)
+        ax.set_xlabel('Corrélation avec is_cancelled', fontweight='bold')
+        ax.set_title('Corrélations des variables avec is_cancelled', fontsize=14, fontweight='bold')
+        ax.axvline(x=0, color='black', linestyle='-', linewidth=0.8)
+        ax.grid(axis='x', alpha=0.3)
+        
+        # Ajouter les valeurs sur les barres
+        for i, v in enumerate(correlations.values):
+            ax.text(v, i, f' {v:.3f}', va='center', fontsize=9)
+        
+        plt.tight_layout()
+        return fig
+    else:
+        return None
+
+@st.cache_resource
+def plot_correlation_heatmap_target(_df, target_col='is_cancelled'):
+    """
+    Crée une heatmap verticale des corrélations avec la variable cible.
+    """
+    df = _df
+    
+    # Sélectionner uniquement les colonnes numériques
+    numeric_df = df.select_dtypes(include=['int64', 'float64', 'bool'])
+    
+    if target_col in numeric_df.columns:
+        # Calculer les corrélations
+        correlations = numeric_df.corr()[target_col].drop(target_col).sort_values(ascending=False)
+        
+        # Créer un DataFrame pour la heatmap
+        corr_df = pd.DataFrame({
+            'Corrélation': correlations.values
+        }, index=correlations.index)
+        
+        # Créer la figure
+        fig, ax = plt.subplots(figsize=(4, max(8, len(correlations) * 0.3)))
+        
+        # Heatmap
+        sns.heatmap(
+            corr_df,
+            annot=True,
+            fmt='.3f',
+            cmap='RdYlGn',
+            center=0,
+            cbar_kws={"shrink": 0.8, "label": "Corrélation"},
+            linewidths=1,
+            linecolor='white',
+            ax=ax
+        )
+        
+        ax.set_title(f'Corrélations avec {target_col}', fontsize=14, fontweight='bold')
+        ax.set_xlabel('')
+        plt.tight_layout()
+        return fig
+    else:
+        return None
+
+@st.cache_resource
+def plot_correlation_heatmap_target_horizontal(_df, target_col='is_cancelled'):
+    """
+    Crée une heatmap HORIZONTALE des corrélations avec la variable cible.
+    """
+    df = _df
+    
+    # Sélectionner uniquement les colonnes numériques
+    numeric_df = df.select_dtypes(include=['int64', 'float64', 'bool'])
+    
+    if target_col in numeric_df.columns:
+        # Calculer les corrélations
+        correlations = numeric_df.corr()[target_col].drop(target_col).sort_values(ascending=False)
+        
+        # Créer un DataFrame pour la heatmap (TRANSPOSÉ pour l'horizontal)
+        corr_df = pd.DataFrame({
+            correlations.index[i]: [correlations.values[i]] 
+            for i in range(len(correlations))
+        }, index=['Corrélation'])
+        
+        # Créer la figure (largeur > hauteur pour l'horizontal)
+        fig, ax = plt.subplots(figsize=(max(12, len(correlations) * 0.5), 3))
+        
+        # Heatmap
+        sns.heatmap(
+            corr_df,
+            annot=True,
+            fmt='.3f',
+            cmap='RdYlGn',
+            center=0,
+            cbar=False,
+            cbar_kws={"shrink": 0.5, "label": "Corrélation", "orientation": "horizontal"},
+            linewidths=1,
+            linecolor='white',
+            ax=ax,
+            annot_kws={"fontsize": 7}
+        )
+        
+        #ax.set_title(f'Corrélations avec {target_col}', fontsize=14, fontweight='bold', pad=20)
+        ax.set_ylabel('')
+        plt.xticks(rotation=45, ha='right')
+        return fig
+    else:
+        return None
+
+@st.cache_resource
+def plot_correlation_with_target_advanced(_df, target_col='is_cancelled', threshold=0.1):
+    """
+    Crée un barplot des corrélations avec indication de la significativité.
+    
+    Args:
+        _df: DataFrame
+        target_col: Variable cible
+        threshold: Seuil minimal de corrélation à afficher
+    """
+    df = _df
+    
+    # Sélectionner uniquement les colonnes numériques
+    numeric_df = df.select_dtypes(include=['int64', 'float64', 'bool'])
+    
+    if target_col in numeric_df.columns:
+        # Calculer les corrélations
+        correlations = numeric_df.corr()[target_col].drop(target_col)
+        
+        # Filtrer par seuil absolu
+        correlations = correlations[abs(correlations) >= threshold].sort_values(ascending=True)
+        
+        if len(correlations) == 0:
+            return None
+        
+        # Créer la figure
+        fig, ax = plt.subplots(figsize=(12, max(6, len(correlations) * 0.4)))
+        
+        # Définir les couleurs selon l'intensité
+        def get_color(corr):
+            if abs(corr) >= 0.5:
+                return '#e74c3c' if corr < 0 else '#27ae60'  # Fort
+            elif abs(corr) >= 0.3:
+                return '#e67e22' if corr < 0 else '#3498db'  # Moyen
+            else:
+                return '#95a5a6' if corr < 0 else '#bdc3c7'  # Faible
+        
+        colors = [get_color(x) for x in correlations.values]
+        
+        # Barplot horizontal
+        bars = ax.barh(range(len(correlations)), correlations.values, color=colors, alpha=0.8)
+        ax.set_yticks(range(len(correlations)))
+        ax.set_yticklabels(correlations.index, fontsize=10)
+        ax.set_xlabel('Coefficient de corrélation', fontweight='bold', fontsize=12)
+        ax.set_title(f'Corrélations avec {target_col} (seuil ≥ {threshold})', 
+                     fontsize=14, fontweight='bold', pad=20)
+        ax.axvline(x=0, color='black', linestyle='-', linewidth=1)
+        ax.grid(axis='x', alpha=0.3, linestyle='--')
+        
+        # Ajouter les valeurs sur les barres
+        for i, (v, bar) in enumerate(zip(correlations.values, bars)):
+            # Position du texte
+            x_pos = v + (0.01 if v > 0 else -0.01)
+            ha = 'left' if v > 0 else 'right'
+            
+            ax.text(x_pos, i, f'{v:.3f}', va='center', ha=ha, fontsize=9, fontweight='bold')
+        
+        # Légende
+        from matplotlib.patches import Patch
+        legend_elements = [
+            Patch(facecolor='#27ae60', alpha=0.8, label='Corrélation positive forte (≥ 0.5)'),
+            Patch(facecolor='#3498db', alpha=0.8, label='Corrélation positive moyenne (0.3-0.5)'),
+            Patch(facecolor='#bdc3c7', alpha=0.8, label='Corrélation positive faible (< 0.3)'),
+            Patch(facecolor='#e74c3c', alpha=0.8, label='Corrélation négative forte (≤ -0.5)'),
+            Patch(facecolor='#e67e22', alpha=0.8, label='Corrélation négative moyenne (-0.5 à -0.3)'),
+            Patch(facecolor='#95a5a6', alpha=0.8, label='Corrélation négative faible (> -0.3)')
+        ]
+        ax.legend(handles=legend_elements, loc='lower right', fontsize=8)
+        
+        plt.tight_layout()
+        return fig
+    else:
+        return None
+
+@st.cache_resource
+def plot_duration(_df):
+    df = _df
+    # Préparer les données
+    maintained = df[df['is_cancelled'] == 0]['Duration']
+    cancelled = df[df['is_cancelled'] == 1]['Duration']
+
+    # Définir les bins
+    max_duration = min(df['Duration'].max(), 30)
+    bins = np.arange(1, max_duration + 2, 1)
+
+    # Calculer les histogrammes
+    counts_maintained, edges = np.histogram(maintained, bins=bins)
+    counts_cancelled, edges_c = np.histogram(cancelled, bins=bins)
+
+    # Positions des barres
+    x = edges[:-1]
+    width = 0.4
+
+    # Créer le graphique
+    fig, ax = create_figure()
+
+    bar1 = ax.bar(x - width/2, counts_maintained, width=width, color='#66c2a5', 
+                label='Réservations maintenues', edgecolor='black', alpha=0.8)
+    bar2 = ax.bar(x + width/2, counts_cancelled, width=width, color='#fc8d62', 
+                label='Réservations annulées', edgecolor='black', alpha=0.8)
+
+    # Ajouter le taux d'annulation au-dessus des barres
+    for i, dur in enumerate(x):
+        total = counts_maintained[i] + counts_cancelled[i]
+        if total > 0:
+            taux_annulation = (counts_cancelled[i] / total) * 100
+            # Position au milieu des deux barres, au-dessus de la plus haute
+            y_pos = max(counts_maintained[i], counts_cancelled[i])
+            ax.text(dur, y_pos, f'{taux_annulation:.1f}%', 
+                    ha='center', va='bottom', fontsize=8, fontweight='bold')
+
+    ax.set_xlabel('Durée du séjour (nombre de nuitées)', fontsize=12)
+    ax.set_ylabel('Nombre de réservations', fontsize=12)
+    ax.set_title('Distribution des réservations par durée de séjour', fontsize=14, fontweight='bold')
+    ax.legend(fontsize=10)
+    ax.grid(axis='y', alpha=0.3)
+    ax.set_xticks(x)
+    return fig
+
+st.subheader("Répartition géographique des 22 hôtels")
+
+viz_col1, viz_col2 = st.columns(2)
+
+with viz_col1:
+    fig = plot_repartition_hotels_by_dpt_by_stars(df, exclude_depts=['75','91'])
+    st.pyplot(fig)
+
+with viz_col2:   
+    fig = plot_repartition_hotels_dept_75_91(df)
+    st.pyplot(fig)
+
+
+viz_col3, viz_col4 = st.columns(2)
+
+with viz_col3:
+    fig = plot_hotels_by_stars(df)
+    st.pyplot(fig)
+
+with viz_col4:
+    # Extraire département
+    df["departement"] = df["CodePostal"].str[:2]
+    # Compter les hôtels uniques par département et nombre d’étoiles
+    hotels_per_dep_star = (
+        df.groupby(["departement", "NbEtoiles"])["hotCode"]
+        .nunique()
+        .reset_index(name="nb_hotels")
+    )
+    st.write(hotels_per_dep_star)
+
+    st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    <li>22 hôtels présents dans le dataset dont 7 hors IDF, 13 à Paris et 2 en Essonne</li><br>
+    <li>Les hôtels les plus représentés sont les étoiles avec 3 et 4 étoiles, un seul hôtel de 1 et 5 étoiles sont présents</li><br>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("---")
+
+st.subheader('Analyse du déséquilibre des classes')
+
+viz_col1, viz_col2 = st.columns(2)
+
+with viz_col1:
+    fig = plot_reservation_status_distribution(df, col='is_cancelled')
+    #fig = plot_repartion_hotels_by_dpt(df)
+    st.pyplot(fig)  
+
+with viz_col2:
+    #st.markdown('Analyse')
+    st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    <br>
+    <br>
+    <li>La variable cible d'annulation est clairement déséquilibrée</li><br>
+    <li>Le taux d'annulation est de 27,6%</li><br>
+    <li>Des techniques de réquilibrages (SMOTE,...) devront être utilisées afin de ne pas introduire un biais dans le modèle</li><br>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+st.markdown("---")
+
+st.subheader("Analyse du délai d'anticipation (lead_time)")
+
+viz_col1, viz_col2 = st.columns(2)
+
+with viz_col1:
+    #st.subheader("Analyse du lead time")
+    #st.write("blablabla")
+    
+    fig = plot_lead_time_cancellation_combined(df, col_lead="lead_time", col_cancel="is_cancelled")
+    st.pyplot(fig) 
+   
+
+with viz_col2:
+    #st.subheader("Analyse du lead time")
+    
+    #st.write("")
+
+    st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    <br>
+    <br>
+    <li>Nous constatons qu'il existe une relation quasi-linéaire du délai de réservation sur le taux d'annulation. Cela semble très cohérent, les réservations lointianes sont plus incertaines</li><br>
+    <li>Cela est confirmé par un test d'hypothèse statistique (Test de student) qui confirme la significativité de la variable lead time sur l'annulations</li><br>
+    <li>L'analyse a montré qu'il existait des lead time négatifs que nous avons interprété comme des no shows</li><br>
+    <li><b>Pré-processing proposé :</b> Les no-shows ne seront pas considérés comme des annulations. De plus, nous conserverons uniquement des lead time < 60 jours pour la modélisation</li>
+    </div>
+    """, unsafe_allow_html=True)
+
+    
+    #fig = plot_lead_time_cancellation_combined(df, col_lead="lead_time", col_cancel="is_cancelled")
+    # st.pyplot(fig)
+    # plt.close()
+
+
+st.markdown("---")
+
+st.subheader('Analyse des No Show')
+
+viz_col1, viz_col2 = st.columns(2)
+
+with viz_col1:
+    fig = plot_negative_lead_time_seaborn(df)
+    st.pyplot(fig)
+
+with viz_col2:
+    fig = plot_no_show(df)
+    st.pyplot(fig)
+
+st.subheader("Analyse des types et canaux de réservations")
+
+viz_col1, viz_col2, viz_col3 = st.columns(3)
+
+with viz_col1:
+    channels = ["Flex", "Promo", "Indiv"]
+    fig = plot_cancel_rate_by_channel(df, channels)
+    st.pyplot(fig) 
+
+with viz_col2:
+    channels = ["Groupe","Indiv"]
+    fig = plot_cancel_rate_by_channel(df, channels)
+    st.pyplot(fig) 
+
+with viz_col3:
+    st.subheader('Analyse des types de réservation ')
+    st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    <br>
+    <li>Flex correspondant à un tarif flexible est associé à un taux d'annulation plus important</li><br>
+    <li>Les réservations groupées sont plus souvent annulées</li><br>
+    </div>
+    """, unsafe_allow_html=True)
+
+viz_col1, viz_col2, viz_col3 = st.columns(3)
+
+with viz_col1:
+    channels  = ["Corpo","Dayuse","Loisir"]
+    fig = plot_cancel_rate_by_channel(df, channels)
+    st.pyplot(fig) 
+
+with viz_col2:
+    channels = ["Web","Direct","OTA","Corpo"]
+    fig = plot_cancel_rate_by_channel(df, channels)
+    st.pyplot(fig) 
+
+with viz_col3:
+    st.subheader('Analyse des canaux de réservation ')
+    
+    st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    <br>
+    <li>Les réservations associées aux Loisirs sont plus souvent annulées</li><br>
+    <li>Les canaux de réservations OTA (Online Travel Agency) et Direct présentent des taux d'annulation supérieurs aux autres canaux</li><br>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+st.markdown("---")
+st.subheader("Analyse de la durée de réservation")
+
+viz_col1, viz_col2 = st.columns(2)
+
+with viz_col1:
+    st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    <br>
+    <li>Les réservations sont pour la plupart inférieures à 7 jours avec une médiane à 2 jours.</li><br>
+    <li><b>Pre-processing proposé :</b> nous filtrerons les valeurs extrêmes</li><br>
+    </div>
+    """, unsafe_allow_html=True)
+with viz_col2:
+    fig = plot_duration(df)
+    st.pyplot(fig)
+
+
+st.markdown("---")
+st.subheader("Analyse du type de chambres")
+
 viz_col1, viz_col2 = st.columns(2)
 
 with viz_col1:
@@ -982,33 +1699,7 @@ with viz_col2:
 
 st.markdown("---")
 
-def plot_cancel_rate_by_stars(df, col_cancelled="is_cancelled"):    
-    fig, ax = create_figure()
-    
-    ax = sns.boxplot(
-        data=df,
-        x="NbEtoiles",
-        y="cancellation_time",
-        palette="Oranges"
-    )
 
-    plt.title("Distribution du délai d'annulation par nombre d'étoiles")
-    plt.xlabel("Nombre d'étoiles")
-    plt.ylabel("Délai d'annulation (jours)")
-    plt.ylim(0, 250)  # limite l'axe des Y
-
-    # Calculer et annoter la médiane pour chaque groupe
-    grouped = df.groupby("NbEtoiles")["cancellation_time"].median()
-    for i, nb_etoiles in enumerate(sorted(df["NbEtoiles"].unique())):
-        median_val = grouped.loc[nb_etoiles]
-        ax.text(
-            i, 
-            median_val + 2,  # légèrement au-dessus de la médiane
-            f"{median_val:.1f}", 
-            ha='center', va='bottom', color='black', fontweight='bold'
-        )
-
-    return fig
 
 viz_col1, viz_col2 = st.columns(2)
 
@@ -1016,60 +1707,124 @@ with viz_col1:
     st.subheader("Analyse du Délai d'annulation")
     st.markdown("""
     <div style='font-size:22px; line-height:1.6'>
-    Le délai d'annulation médian varie de 5 à 18 jours<br>
-    Les hôtels deux étoiles présentent une médiane plus élevée ainsi qu'une plus grande variabilité<br>
-    Ce délai médian autour de 20 jours maximum nous indique une cible de délai pour notre modélisation <br>
+    <li>Le délai d'annulation médian varie de 5 à 18 jours</li><br>
+    <li>Les hôtels deux étoiles présentent une médiane plus élevée ainsi qu'une plus grande variabilité</li><br>
+    <li><b>Pré-processing proposé :</b> Ce délai médian autour de 20 jours maximum nous indique une cible de délai pour notre modélisation</li> <br>
     </div>
 """, unsafe_allow_html=True)
 with viz_col2:
     fig = plot_cancel_rate_by_stars(df, col_cancelled="is_cancelled")
     st.pyplot(fig)
 
+st.markdown("---")
+st.subheader("Analyse de la concurrence - Prix et disponibilité")
+
+# Liste déroulante pour choisir le hotcode
+target_hotcode = st.selectbox(
+    "Sélectionnez un hôtel :",
+    options=df['hotCode'].unique(),  # ou la colonne contenant les codes hôtels
+    index=0  # Valeur par défaut (premier élément)
+)
+
+
+viz_col1 , viz_col2 = st.columns(2)
+
+with viz_col1:
+    fig = plot_price_ratio_by_hotels(df,target_hotcode = target_hotcode) #"0DX" )
+    st.pyplot(fig)
+
+with viz_col2 :
+    st.subheader("Analyse des prix concurrents")
+    st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    <ul>
+        <li>Prix de référence de la chambre double</li>
+        <li>Calcul du ratio du prix de la chambre de référence par rapport au prix des concurrents</li>
+        <li>Nous avons constaté une incohérence dans les données exportées car une réservation unique possède plusieurs valeurs du prix moyen des concurrents</li>
+        <li><b>Pre-processing proposé :</b> nous calculons la médiane des prix moyens des concurrents</li>
+    </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+viz_col1 , viz_col2 = st.columns(2)
+
+with viz_col1:
+    st.subheader("Analyse du taux d'occupation dans la zone alentour")
+    st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    <ul>
+        <li>Evolution temporelle du price_ratio, taux de disponibilité , et taux d'annulation</li>
+        <li>Calcul du taux de disponibilité </li>
+        <li>Nous avons constaté une incohérence dans les données exportées car une réservation unique possède plusieurs valeurs du prix moyen des concurrents</li>
+        <li><b>Pre-processing proposé :</b> nous calculons la médiane des prix moyens des concurrents</li>
+    </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+with viz_col2 :
+    fig = plot_ratiocombined_by_hotels(df, target_hotcode, room_type="DOUBLE")
+    st.pyplot(fig)
+
+
+st.header("Corrélations avec la Variable Cible")
+
+# Option avec slider pour choisir le seuil
+threshold = st.slider("Seuil minimal de corrélation", 0.0, 0.5, 0.1, 0.05)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.subheader("Barplot des corrélations")
+    fig1 = plot_correlation_with_target_advanced(df, 'is_cancelled', threshold=threshold)
+    if fig1:
+        st.pyplot(fig1)
+    else:
+        st.info("Aucune variable ne dépasse le seuil de corrélation défini")
+
+with col2:
+    st.subheader("Analyse des corrélations des variables avec l'annulation")
+    st.markdown("""<div style='font-size:22px; line-height:1.6'>
+    <ul>
+        <li>Quelques variables sont corrélées positivement aux annulations : Lead time, Duration, Groupe et taux d'occupation</li>
+        <br>
+        <li>La variable Loisirs est corrélées négativement aux annulations </li>
+        <br>
+        <li>Le seuil de corrélation est assez faible 0.1 </li>
+        <br>
+    </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("")
+
+st.subheader("Heatmap verticale")
+#fig2 = plot_correlation_heatmap_target(df, 'is_cancelled')
+col2drop =['Id', 'hotCode','RateShopperID', 'CompPrixMin', 'CompPrixMax', 'CompPrixMedian','available_weightratio','Vendu','Dispo','cancellation_time']
+df_filtered = df.drop(col2drop,axis=1)
+fig2 = plot_correlation_heatmap_target_horizontal(df_filtered, target_col='is_cancelled')
+if fig2:
+    st.pyplot(fig2)
+else:
+    st.error("Variable 'is_cancelled' introuvable")
 
 # ========================================
 # Section 4: Justification des Preprocessings
 # ========================================
-st.header("Justification des Preprocessings")
+#st.header("Justification des Preprocessings")
 
-st.markdown("""
-**[À compléter avec votre contenu]**
+#st.markdown("""
+#**[À compléter avec votre contenu]**
 
-Expliquez ici les choix de preprocessing effectués :
-""")
+#Expliquez ici les choix de preprocessing effectués :
+#""")
 
 # Utilisez des expanders pour organiser les différents preprocessings
-with st.expander("1. Traitement des valeurs manquantes"):
-    st.markdown("""
-    **Décision** : [Méthode choisie]
-
-    **Justification** : [Votre justification]
-
-    **Impact** : [Résultats observés]
-    """)
-
-with st.expander("2. Traitement des valeurs aberrantes"):
-    st.markdown("""
-    **Décision** : [Méthode choisie]
-
-    **Justification** : [Votre justification]
-
-    **Impact** : [Résultats observés]
-    """)
-
-with st.expander("3. Encodage des variables catégorielles"):
-    st.markdown("""
-    **Décision** : [Méthode choisie]
-
-    **Justification** : [Votre justification]
-
-    **Impact** : [Résultats observés]
-    """)
-
-with st.expander("4. Normalisation/Standardisation"):
-    st.markdown("""
-    **Décision** : [Méthode choisie]
-
-    **Justification** : [Votre justification]
-
-    **Impact** : [Résultats observés]
-    """)
+#with st.expander("1. Traitement des valeurs manquantes"):
+#    st.markdown("""
+#    **Décision** : [Méthode choisie]
+#
+#    **Justification** : [Votre justification]
+#
+#    **Impact** : [Résultats observés]
+#    """)

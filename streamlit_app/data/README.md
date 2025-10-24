@@ -58,9 +58,6 @@ data = load_multiple_data(["train.parquet", "test.parquet"])
 - Format recommandé : Parquet (optimal pour performances et taille)
 - Si un fichier est manquant, un message d'erreur clair sera affiché
 
-## Sécurité
-
- **Important** : Ne commitez pas de données sensibles dans ce dossier si vous utilisez Git !
 
 Ajoutez dans votre `.gitignore` :
 ```
