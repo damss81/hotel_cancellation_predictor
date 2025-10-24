@@ -406,7 +406,7 @@ def plot_cancel_rate_by_channel(df, channels):
 
 #@st.cache_resource
 # il y a une erreur dans la fonction suivante (à corriger)
-def plot_repartion_hotels_by_dpt(df):
+def plot_repartion_hotels_by_dpt(_df):
 
     # Calcul du nombre de réservations par catégorie et statut
     cat_counts = (
