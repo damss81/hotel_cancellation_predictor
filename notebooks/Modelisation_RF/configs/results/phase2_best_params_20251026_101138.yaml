@@ -1,0 +1,11 @@
+clf__bootstrap: true
+clf__class_weight: null
+clf__criterion: entropy
+clf__max_depth: 25
+clf__max_features: sqrt
+clf__min_samples_leaf: 35
+clf__min_samples_split: 22
+clf__n_estimators: 460
+select__k: 30
+select__score_func: !!python/name:sklearn.feature_selection._univariate_selection.f_classif ''
+smote__k_neighbors: 4

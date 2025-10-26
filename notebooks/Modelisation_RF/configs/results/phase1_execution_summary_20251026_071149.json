@@ -1,0 +1,33 @@
+{
+  "phase": "Phase 1: RandomizedSearchCV Exploration",
+  "timestamp": "20251026_071149",
+  "dataset": {
+    "train_samples": 133665,
+    "train_features": 45,
+    "test_samples": 64781,
+    "test_features": 45,
+    "class_distribution": {
+      "negative_class": 105241,
+      "positive_class": 28424
+    }
+  },
+  "search_config": {
+    "n_iterations": 20,
+    "cv_splits": 5,
+    "cv_shuffle": true,
+    "cv_random_state": 95,
+    "scoring_metric": "f1",
+    "hyperparameter_space_size": 11
+  },
+  "results": {
+    "best_cv_score": 0.46389855691577087,
+    "best_index": 11,
+    "n_splits_performed": 5,
+    "total_configurations": 20
+  },
+  "timing": {
+    "refit_time_seconds": 139.7127993106842,
+    "mean_fit_time_per_config": 131.86741882562637,
+    "total_execution_hours": 0.7325967712534799
+  }
+}

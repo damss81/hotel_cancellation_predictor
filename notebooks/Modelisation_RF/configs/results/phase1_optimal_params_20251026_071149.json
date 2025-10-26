@@ -1,0 +1,13 @@
+{
+  "smote__k_neighbors": 4,
+  "select__score_func": "f_classif",
+  "select__k": 30,
+  "clf__n_estimators": 431,
+  "clf__min_samples_split": 40,
+  "clf__min_samples_leaf": 40,
+  "clf__max_features": "sqrt",
+  "clf__max_depth": 27,
+  "clf__criterion": "gini",
+  "clf__class_weight": "balanced",
+  "clf__bootstrap": false
+}

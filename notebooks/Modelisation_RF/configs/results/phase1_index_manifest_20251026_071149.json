@@ -1,0 +1,22 @@
+{
+  "timestamp": "20251026_071149",
+  "phase": "Phase 1: RandomizedSearchCV Exploration",
+  "best_cv_score": 0.46389855691577087,
+  "best_optimal_index": 11,
+  "files": {
+    "results_csv": "phase1_search_results_20251026_071149.csv",
+    "optimal_params_yaml": "phase1_optimal_params_20251026_071149.yaml",
+    "optimal_params_json": "phase1_optimal_params_20251026_071149.json",
+    "score_metrics_yaml": "phase1_score_metrics_20251026_071149.yaml",
+    "score_metrics_json": "phase1_score_metrics_20251026_071149.json",
+    "search_object_pkl": "phase1_search_object_20251026_071149.pkl",
+    "top20_configs_csv": "phase1_top20_configs_20251026_071149.csv",
+    "fold_metrics_json": "phase1_fold_metrics_20251026_071149.json",
+    "execution_summary_yaml": "phase1_execution_summary_20251026_071149.yaml",
+    "execution_summary_json": "phase1_execution_summary_20251026_071149.json"
+  },
+  "directories": {
+    "results_directory": "/home/jean/PycharmProjects/Eaxess_modelisation/Notebooks/Base/configs/results",
+    "models_directory": "/home/jean/PycharmProjects/Eaxess_modelisation/Notebooks/Base/configs/models"
+  }
+}

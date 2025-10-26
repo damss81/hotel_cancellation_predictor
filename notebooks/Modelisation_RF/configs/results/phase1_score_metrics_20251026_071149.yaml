@@ -1,0 +1,7 @@
+best_cv_index: 11
+best_cv_score: 0.46389855691577087
+cv_folds: 5
+n_iter_total: 20
+refit_time_seconds: 139.7127993106842
+timestamp: '20251026_071149'
+total_fits_count: 100

@@ -1,0 +1,26 @@
+dataset:
+  class_distribution:
+    negative_class: 105241
+    positive_class: 28424
+  test_features: 45
+  test_samples: 64781
+  train_features: 45
+  train_samples: 133665
+phase: 'Phase 1: RandomizedSearchCV Exploration'
+results:
+  best_cv_score: 0.46389855691577087
+  best_index: 11
+  n_splits_performed: 5
+  total_configurations: 20
+search_config:
+  cv_random_state: 95
+  cv_shuffle: true
+  cv_splits: 5
+  hyperparameter_space_size: 11
+  n_iterations: 20
+  scoring_metric: f1
+timestamp: '20251026_071149'
+timing:
+  mean_fit_time_per_config: 131.86741882562637
+  refit_time_seconds: 139.7127993106842
+  total_execution_hours: 0.7325967712534799

@@ -1,0 +1,11 @@
+clf__bootstrap: false
+clf__class_weight: balanced
+clf__criterion: gini
+clf__max_depth: 27
+clf__max_features: sqrt
+clf__min_samples_leaf: 40
+clf__min_samples_split: 40
+clf__n_estimators: 431
+select__k: 30
+select__score_func: !!python/name:sklearn.feature_selection._univariate_selection.f_classif ''
+smote__k_neighbors: 4
