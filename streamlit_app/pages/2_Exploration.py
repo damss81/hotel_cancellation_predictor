@@ -44,13 +44,13 @@ sns.set_style("whitegrid")
 
 # Configuration de la page
 st.set_page_config(
-    page_title="Exploration des Données",
+    page_title="Pre-Processing, Exploration et Featuring des Données",
     page_icon="",
     layout="wide"
 )
 
 # Titre de la page
-st.title("Exploration des Données")
+st.title("Pre-Processing, Exploration et Featuring des Données")
 st.markdown("---")
 
 # Chargement automatique des données
@@ -117,14 +117,103 @@ def plot_correlation_heatmap(_df):
 
 
 # ========================================
+# Section 0 : Pre-processing des données brutes
+# ========================================
+st.header("Pre-processing des données brutes - création d'un pipeline")
+
+st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+   Les données brutes étant réparties dans plusieurs fichiers, une première étape de jointures et de pré-traitements a été réalisée pour permettre d'explorer les données et corréler les différentes variables.<br>
+    </div>
+    """, unsafe_allow_html=True)
+
+col1, col2 = st.columns([1, 2])
+
+with col1:
+    st.subheader("Création d'un pipeline de traitement ")
+
+    with st.expander("Objectif 1 - Standardiser les traitements des données brutes"):
+        st.markdown("""
+        **Description** : Chargement, nettoyage, enrichissement et fusionner les données des différents hôtels
+
+        **Fonctionnalités** :
+        - Nettoyage de base
+        - Enrichir les données de réservations
+        - Merger avec les données marchés
+        - disposer d'un code robuste pour intégrer de nouveaux hôtels
+        
+        **Effort estimé** : Elevé
+
+        """)
+
+    with st.expander("Objectif 2 : Performance"):
+        st.markdown("""
+        **Description** : Au fur et à mesure, le code a été optimisé pour permettre permettre d'inclure de nouveaux hôtels de façon robuste
+
+        **Optimisations** :
+        - Merges vectorisés, zéro boucle Python critique.
+        - Format Parquet compressé pour les sorties.
+        - DuckDB pour le join Marchés volumineux (~77M lignes).       
+        - Logging détaillé et gestion d’erreurs.
+
+        **Effort estimé** : Élevé
+
+        """)
+
+with col2:
+    st.subheader("Préprocessing principaux")
+
+    with st.expander("Enrichissement des données réservations"):
+        st.markdown("""
+        **Description** : création d'un dataset reservations consolidées et enrichies
+
+        **Fonctionnalités** :
+        - Normalisation des nombreux formats de dates (heure, fuseaux)
+        - Logique d'annulation consolidée avec détection d'une date d'annulation postérieure à la création
+        - Agrégation des données hotels
+        - Featuring : lead time, is_noshow, delai_annulation
+        - Nettoyage et mapping des types de chambres en catégories lisibles
+        - Ajout de colonnes calendrier is_WeekEnd, is_DayOff, is_Holidays ...
+        - Nettoyage des évements et création d'une variable booléenne is_events
+        - Merge : resa + hotelsInfos + events sortie : ResaEnhanced.parquet
+
+
+        **Effort estimé** : Moyen
+
+        """)
+
+    with st.expander("Merge et featuring des données Marchés et concurrents"):
+        st.markdown("""
+        **Description** : Merge des données ResaEnhanced avec les données marchés et concurrences locales
+
+        **Fonctionnalités** :
+        - Filtrage temporel entre les dates des différents fichiers pour étendue commune
+        - Fusion multi-sources alignée sur Date / ArrivalDate / CodePostal.
+        - Optimisation Merge avec Marchés car gros fichiers
+        - Calcul de métriques : ratios de prix concurrence, taux de disponibilité du marché
+        - Création d'un dataset : DataCompleteExactFiltered.parquet par hôtels puis agrégé DataCompleteExactFiltered_H22.parquet
+
+        **Effort estimé** : Elevé
+
+        """)
+
+
+
+
+st.markdown("---")
+
+
+# Conclusion
+#st.success("""
+#**Ces perspectives sont des pistes d'amélioration à discuter et prioriser
+#en fonction des besoins métier et des ressources disponibles.**
+#""")
+
+
+# ========================================
 # Section 1: Volumétrie des données
 # ========================================
-st.header("Informations sur les Données")
-
-display_data_info(df)
-
-with st.expander("Aperçu des données brutes"):
-    st.dataframe(df.head(20), use_container_width=True)
+st.header("Informations sur les données issues du Pipeline de traitement")
 
 st.markdown("""
     <div style='font-size:22px; line-height:1.6'>
@@ -132,8 +221,12 @@ st.markdown("""
     </div>
     """, unsafe_allow_html=True)
 
-st.markdown("---")
+display_data_info(df)
 
+with st.expander("Aperçu des données brutes"):
+    st.dataframe(df.head(20), use_container_width=True)
+
+st.markdown("---")
 
 # ========================================
 # Section 2: Analyse Descriptive
@@ -176,7 +269,7 @@ st.markdown("---")
 # ========================================
 # Section 3: Visualisations Personnalisées
 # ========================================
-st.header("Visualisations Approfondies")
+st.header("Exploration et Visualisations Approfondies")
 
 @st.cache_resource
 def plot_reservation_status_distribution(_df, col="is_cancelled"):
@@ -1593,7 +1686,7 @@ with viz_col2:
 
 st.markdown("---")
 
-st.subheader('Analyse des No Show')
+st.subheader('Analyse des Lead time négatifs')
 
 viz_col1, viz_col2 = st.columns(2)
 
@@ -1604,6 +1697,12 @@ with viz_col1:
 with viz_col2:
     fig = plot_no_show(df)
     st.pyplot(fig)
+
+st.markdown("""
+    <div style='font-size:22px; line-height:1.6'>
+    <br> Comme les lead time ont majoritairement un retard de 1 jour, une interprétation pourrait être des no_show avec l'hotelier qui annule le jour suivant l'arrivée prévue. Ces réservations ont été exclues de la modélisation.<br>
+    </div>
+    """, unsafe_allow_html=True)
 
 st.subheader("Analyse des types et canaux de réservations")
 
@@ -1808,16 +1907,44 @@ if fig2:
 else:
     st.error("Variable 'is_cancelled' introuvable")
 
-# ========================================
-# Section 4: Justification des Preprocessings
-# ========================================
-#st.header("Justification des Preprocessings")
+st.markdown("---")
 
-#st.markdown("""
-#**[À compléter avec votre contenu]**
+# ========================================
+# Section 4: Preparation des données pour la modélisation
+# ========================================
+st.header("Préparation et Featuring des données pour la modélisation")
 
-#Expliquez ici les choix de preprocessing effectués :
-#""")
+st.markdown("""<div style='font-size:22px; line-height:1.6'>
+    <ul>
+       Données d'entrée avant le pipeline PreparationML : 1 542 912 lignes
+    </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("""<div style='font-size:22px; line-height:1.6'>
+    <ul>
+        <li> Filtrage des données sur colonnes marchés disponibles et par Nb Etoiles -> 1 378 410 lignes restantes </li>
+        <li> Calcul des médianes des prix concurrents et taux d'occupation du marché de la zone et suppression des autres valeurs : 321435 lignes restantes</li>
+        <li> Suppression des colonnes inutiles pour la modélisation (index, colonnes à la date d'annulation (fuite de données),...)</li>
+        <li> Suppression des NaN (4%) des variables ['Price', 'CompPrixMedian_median', 'price_ratio_median']</li>
+        <li> Filtrage des outliers (méthode IQR) -> 233284 lignes restantes</li>
+        <li> Transformation des booléens en numériques (0/1) ['is_cancelled', 'is_WeekEndDay', 'is_DayOff', 'is_Holidays', 'is_event','Flex','Promo','Web','Direct','Corpo','Dayuse','Groupe','Indiv','Loisir','OTA']</li>
+        <li> Filtre les réservations à maximum 60 jours de la date de réservation -> 198446 réservations restantes </li>
+        <li> Suppression de la date d'arrivée</li>
+        <li> Encodage des variables nominale ['RoomTypesAgr', 'dept'] -> <b>One Hot Encoder</b></li>
+        <li> et Encodage des variables ordinales ['NbEtoiles', 'RoomCount'] -> <b>Label Encoder</b> </li>
+        <li> Séparation <b>Train</b> (70% - 731 jours - 133665 lignes) / <b>Test</b> (30% - 314 jours - 64781 lignes) Date de séparation = 2024-03-06
+        <li> <b>Standard Scaler</b> sur les variables ['CompPrixMedian_median', 'price_ratio_median', 'Pm', 'Price', 'NbHotel', 'Dispo', 'Vendu', 'OccupationRate', 'Duration', 'lead_time'] </li>
+        <li> Featuring des dates Train (<b>133665 lignes</b>) : _month, day, dayofweek </li>
+        <li> Featuring des dates Test (<b>64781 lignes</b>): _month, day, dayofweek </li>
+        <li> Sauvegarde du Train et Test prêts pour la modélisation </li>
+    </ul>
+    </div>
+    """, unsafe_allow_html=True)
+
+filename = ['Train_ExactFiltered_H22.parquet','Test_ExactFiltered_H22.parquet']
+selected_file = st.selectbox("Sélectionnez le fichier parquet Train ou Test", filename)
+df_train = load_data(selected_file)
+st.write(df_train.head(10))
 
 # Utilisez des expanders pour organiser les différents preprocessings
 #with st.expander("1. Traitement des valeurs manquantes"):
