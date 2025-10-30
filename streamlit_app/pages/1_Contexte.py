@@ -1,97 +1,118 @@
-"""
-Page Contexte - Présentation du projet
-
-Cette page présente le contexte général du projet, les enjeux
-et la problématique métier.
-"""
-
 import streamlit as st
 
-# Configuration de la page
 st.set_page_config(
     page_title="Contexte du Projet",
     page_icon="",
     layout="wide"
 )
 
-# Titre de la page
-st.title("Présentation du Projet EAXESS")
+# Titre
+st.title("Projet Revenue Pilot (ex EAXESS) - Prédiction d'Annulations Hôtelières")
+st.markdown("*Revenue Management augmenté par Machine Learning*")
+st.success("""
+**Projet DataScientest - Cohorte JANV_2025 - Format Continu**
+Mathieu De Boisvilliers • Karim Saci • Damien Ségur • Jean Vallet
+""")
 st.markdown("---")
 
-# Section 1: Présentation du projet
-st.header("Contexte du Projet")
 
-st.markdown("""
-    <div style='font-size:22px; line-height:1.6'>
-    <b>Contexte général du projet :</b><br>
-    La société <b>E-axess</b>, appartenant au groupe Septeo (https://www.septeo.com), est spécialisée dans le développement de solutions logicielles et de services dédiés aux hôteliers (https://www.e-axess.com), et édite le logiciel de revenue management E-axess du même nom.  Dans le cadre de son développement, la société cherche à intégrer des outils de prédiction des annulations pour optimiser la gestion de ses revenus<br>
-    """, unsafe_allow_html=True)
+# CONTEXTE
 
-st.markdown("")
+st.header("Contexte du projet")
 
-st.markdown("""
-    <div style='font-size:22px; line-height:1.6'>
-    <b>Origine de la problématique :</b><br>
-    La prédiction des annulations dans l’hôtellerie soulève un double enjeu : <br>
-    - sur le plan analytique, il s’agit de développer des modèles capables de représenter avec précision la probabilité qu’une réservation soit annulée<br>
-    - sur le plan économique, il s’agit de transformer ces probabilités en décisions opérationnelles alignées sur la maximisation du profit<br>
-    </div>
-""", unsafe_allow_html=True)
+col1, col2 = st.columns([2, 1])
 
-st.markdown("")
+with col1:
+    st.markdown("""
+    **E-axess** (groupe Septeo) édite le logiciel de revenue management **Revenue Pilot**
+    pour l'hôtellerie. Le secteur fait face à un défi majeur : **le taux d'annulation des réservations est trop important**,
+     entraînant des pertes de revenu significatives si elles sont mal gérées.
 
-st.markdown("""
-    <div style='font-size:22px; line-height:1.6'>
-    <b>Objectifs principaux de ce travail :</b><br>
-   - Construire un jeu de données consolidé à partir des réservations de 22 hôtels répartis en France métropolitaine<br>
-   - Expérimenter plusieurs modèles de machine learning, comparer leurs performances et calibrer les probabilités produites<br>
-   - Proposer une intégration opérationnelle de ces prédictions dans la stratégie de revenue management, en soulignant les bénéfices et limites du modèle développé<br>
-    </div>
-""", unsafe_allow_html=True)
+    **Besoin métier**: Anticiper les annulations pour permettre aux Hoteliers/Revenue Managers de:
+    - Réagir de manière proactive (relances clients, réouverture inventory)
+    - Optimiser l'overbooking stratégique
+    - Maximiser le RevPAR (Revenue Per Available Room)
+    """)
 
-# Section 2: Enjeux
-st.header("Enjeux")
+with col2:
+    st.metric(
+        label="Dataset",
+        value="22 hôtels",
+        delta="4.6 Go de données",
+        help="Réservations + événements + concurrence + météo"
+    )
+
+st.markdown("---")
+
+
+# ENJEUX
+
+st.header("Enjeux du Projet")
 
 col1, col2 = st.columns(2)
 
 with col1:
-    st.subheader("Enjeux Métier")
-
+    st.subheader("Métier")
     st.markdown("""
-    <div style='font-size:22px; line-height:1.6'>
-    1. Identifier les réservations à haut risque d'annulation, et les variables explicatives influentes<br>
-    2. Déterminer un seuil de décision optimal, conciliant précision prédictive et maximisation du revenu<br>
-    3. Évaluer les modèles selon des critères économiques (profit curves, EMP) plutôt que purement statistiques (AUC, précision,...)<br>
-    </div>
-""", unsafe_allow_html=True)
+    - Identifier les réservations à haut risque **avant annulation**
+    - Calibrer le seuils de décision selon le contexte hotelier
+    """)
 
 with col2:
-    st.subheader("Enjeux Techniques")
-   
+    st.subheader("Techniques")
     st.markdown("""
-    <div style='font-size:22px; line-height:1.6'>
-    1. Consolidation des données issues des différentes sources de fichiers<br>
-    2. Comparer plusieurs modèles prédictifs selon leurs performances et leur calibration probabiliste<br>
-    3. Intégrer la dimension temporelle : la probabilité d'annulation évolue jusqu'à l'arrivée<br>
-    </div>
-""", unsafe_allow_html=True)
+    - Consolidation données multi-sources (PMS, scraping)
+    - Comparaison modèles ML
+    - Gestion déséquilibre classes (79% maintenues / 21% annulées)
+    """)
 
-# Section 3: Problématique
+st.markdown("---")
+
+
+# PROBLÉMATIQUE
+
 st.header("Problématique")
 
-st.info("## Comment concevoir et évaluer un modèle prédictif des annulations de réservation en hôtellerie, de manière à maximiser le profit attendu dans une logique de revenue management, tout en limitant les risques opérationnels liés aux faux positifs et faux négatifs ?")
+st.info("""
+### Question Centrale
 
-# Section 4: Données disponibles (optionnel)
-st.header("Données Disponibles")
+**Comment concevoir et évaluer un modèle prédictif des annulations de réservation en hôtellerie,
+de manière à maximiser le profit attendu dans une logique de revenue management, tout en
+limitant les risques opérationnels liés aux faux positifs et faux négatifs ?**
 
-st.markdown("""
-    <div style='font-size:22px; line-height:1.6'>
-    Données utilisées : <br>
-    - Source des données : plusieurs fichiers .csv relatifs aux réservations, aux événements, aux données concurrents et du marché issues des PMS, du scrapping des concurrents, d'API météo<br>
-    - Nature des données : plusieurs fichiers fournis par hôtels, sauf un fichier commun Marchés.csv<br>
-    - Volume approximatif : 4.6 Go<br>
-    </div>
-""", unsafe_allow_html=True)
+**Trade-off clé**:
+- **Faux Positif** = Prédire les annulation à tort → Overbooking excessif → Risque de relogement client couteux
+- **Faux Négatif** = Manquer une annulation → Chambre vide → Perte de revenu
+""")
 
-# Exemple d'encadré informatif
-st.success("Ce projet s'inscrit dans le cadre du programme continu Datascientist Cohorte JANV_2025")
+st.markdown("---")
+
+
+# DATASET & OBJECTIFS
+
+st.header("Dataset & Objectifs")
+
+col1, col2 = st.columns([1, 1])
+
+with col1:
+    st.subheader("📊 Données Disponibles")
+    st.markdown("""
+    **Sources multiples:**
+    - Réservations (PMS hôteliers)
+    - Indicateur d'occupation, Chiffre d'Affaires
+    - Reputation des hôtels
+    - Événements locaux
+    - Prix des concurrents
+    - Données météo
+
+    **Volume**: environ 4 Go pour 22 hôtels France métropolitaine
+    """)
+
+with col2:
+    st.subheader("🎯 Objectifs du Projet")
+    st.markdown("""
+    1. **Construire** un jeu de données consolidé multi-sources
+    2. **Comparer** plusieurs modèles ML
+    3. **Expliciter** les bénéfices ET limites pour usage réel
+    4. **Proposer** une intégration opérationnelle dans Revenue Pilot
+    """)

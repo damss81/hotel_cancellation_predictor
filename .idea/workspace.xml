@@ -4,11 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8f74ce03-d332-44c8-a62c-00c0812f5daf" name="Changes" comment="update Dataprocessing pour inclure la dépulication des lignes de reservations par le calcul des médianes&#10;&#10;Suppression des colonnes inutiles&#10;Suppression des lignes avec NAN sur colonnes 'Price', 'CompPrixMedian_median', 'price_ratio_median',&quot;CompPrixMin&quot;,&quot;CompPrixMax&quot;,&quot;CompPrixMedian&quot;,&quot;price_ratio&quot;&#10;&#10;Filtrage des outliers&#10;&#10;Filtrages des leadtimes &lt;= 60jours">
-      <change beforePath="$PROJECT_DIR$/.idea/JAN25_EAXESS.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/JAN25_EAXESS.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+    <list default="true" id="8f74ce03-d332-44c8-a62c-00c0812f5daf" name="Changes" comment="Update Streamlit modifications Mathieu">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/streamlit_app/pages/4_Conclusion.py" beforeDir="false" afterPath="$PROJECT_DIR$/streamlit_app/pages/4_Conclusion.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pyproject.toml" beforeDir="false" afterPath="$PROJECT_DIR$/pyproject.toml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/streamlit_app/pages/1_Contexte.py" beforeDir="false" afterPath="$PROJECT_DIR$/streamlit_app/pages/1_Contexte.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/streamlit_app/pages/5_Conclusion.py" beforeDir="false" afterPath="$PROJECT_DIR$/streamlit_app/pages/5_Conclusion.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/streamlit_app/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/streamlit_app/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/uv.lock" beforeDir="false" afterPath="$PROJECT_DIR$/uv.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -52,7 +56,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "last_opened_file_path": "/home/jean/PycharmProjects/JAN25_EAXESS/streamlit_app/pages",
+    "last_opened_file_path": "/home/jean/PycharmProjects/JAN25_EAXESS",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -64,6 +68,7 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
       <recent name="$PROJECT_DIR$/streamlit_app/pages" />
       <recent name="$PROJECT_DIR$/data/sandbox jva" />
       <recent name="$PROJECT_DIR$/data/sandbox jva/mlruns" />
@@ -126,6 +131,7 @@
       <workItem from="1759044191596" duration="1240000" />
       <workItem from="1761852864820" duration="30000" />
       <workItem from="1761852899968" duration="1743000" />
+      <workItem from="1761859113791" duration="8635000" />
     </task>
     <task id="LOCAL-00001" summary="Ajout notebook rawdataprocessing">
       <option name="closed" value="true" />
@@ -183,7 +189,23 @@
       <option name="project" value="LOCAL" />
       <updated>1758385122364</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="Update Streamlit modifications Mathieu">
+      <option name="closed" value="true" />
+      <created>1761859156500</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1761859156500</updated>
+    </task>
+    <task id="LOCAL-00009" summary="Update Streamlit modifications Mathieu">
+      <option name="closed" value="true" />
+      <created>1761859160953</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1761859160953</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -193,6 +215,7 @@
     <MESSAGE value="Ajout notebook rawdataprocessing" />
     <MESSAGE value="update requirements.txt" />
     <MESSAGE value="update Dataprocessing pour inclure la dépulication des lignes de reservations par le calcul des médianes&#10;&#10;Suppression des colonnes inutiles&#10;Suppression des lignes avec NAN sur colonnes 'Price', 'CompPrixMedian_median', 'price_ratio_median',&quot;CompPrixMin&quot;,&quot;CompPrixMax&quot;,&quot;CompPrixMedian&quot;,&quot;price_ratio&quot;&#10;&#10;Filtrage des outliers&#10;&#10;Filtrages des leadtimes &lt;= 60jours" />
-    <option name="LAST_COMMIT_MESSAGE" value="update Dataprocessing pour inclure la dépulication des lignes de reservations par le calcul des médianes&#10;&#10;Suppression des colonnes inutiles&#10;Suppression des lignes avec NAN sur colonnes 'Price', 'CompPrixMedian_median', 'price_ratio_median',&quot;CompPrixMin&quot;,&quot;CompPrixMax&quot;,&quot;CompPrixMedian&quot;,&quot;price_ratio&quot;&#10;&#10;Filtrage des outliers&#10;&#10;Filtrages des leadtimes &lt;= 60jours" />
+    <MESSAGE value="Update Streamlit modifications Mathieu" />
+    <option name="LAST_COMMIT_MESSAGE" value="Update Streamlit modifications Mathieu" />
   </component>
 </project>
