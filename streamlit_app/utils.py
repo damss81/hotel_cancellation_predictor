@@ -4,7 +4,7 @@ Utilitaires pour le chargement des données
 Ce module gère le chargement automatique et le cache des fichiers Parquet
 utilisés dans l'application Streamlit.
 """
-
+import joblib
 import streamlit as st
 import pandas as pd
 from pathlib import Path
@@ -74,6 +74,11 @@ def load_model_results(filename: str = "model_results.parquet") -> pd.DataFrame:
         DataFrame avec les métriques des modèles
     """
     return load_data(filename)
+
+
+@st.cache_data
+def load_model():
+    return joblib.load("data/models/model_annulation_hotel.joblib")
 
 
 # Fonctions supplémentaires pour faciliter l'intégration
@@ -150,3 +155,27 @@ def display_data_info(df: pd.DataFrame, title: str = ""):
             delta=f"{date_min.strftime('%d/%m/%Y')} → {date_max.strftime('%d/%m/%Y')}"
         )
     
+@st.cache_data
+def train_test_split(df_train, df_test):
+    X_train = df_train.drop(columns='is_cancelled')
+    y_train = df_train['is_cancelled']
+    X_test = df_test.drop(columns='is_cancelled')
+    y_test = df_test['is_cancelled']
+
+    return X_train, y_train, X_test, y_test
+
+
+@st.cache_data
+def load_artifacts():
+    explainer = joblib.load("data/models//shap_explainer.joblib")
+    selector = joblib.load("data/models//selector_skb.joblib")
+    cols = joblib.load("data/models/selected_cols.joblib")
+    shap_values = joblib.load("data/models/shap_values.joblib")
+    model_rf = joblib.load("data/models/model_rf.joblib")
+    bg_waterfall = joblib.load("data/models/background_wf.joblib")
+    return explainer, selector, cols, shap_values, model_rf, bg_waterfall
+
+
+def highlight_best(s):
+    is_best = s['rank_test_score'] == 1
+    return ['background-color: #C6F6D5' if is_best else '' for _ in s]

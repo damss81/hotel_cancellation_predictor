@@ -18,7 +18,7 @@ st.set_page_config(
 )
 
 # Page d'accueil
-st.title("Projet EAXESS - Cohorte Datascientist JANV2025 Format Continu \n Mathieu De Boisvilliers, Karim Sacim, Damien Ségur, Jean Vallet")
+st.title("Projet EAXESS - Cohorte Datascientist JANV2025 Format Continu \n Mathieu De Boisvilliers, Karim Saci, Damien Ségur, Jean Vallet")
 st.markdown("---")
 
 st.markdown("""
@@ -29,7 +29,7 @@ Cette application présente un projet de data science dans le secteur de l'hotel
 - **Contexte** : Présentation du projet et des enjeux
 - **Exploration** : Analyse exploratoire des données
 - **Modélisation** : Présentation des modèles et résultats
-- **Conclusion** : Synthèse des résultats
+- **Conclusion & Perspectives** : Synthèse des résultats
 - **Perspectives** : Améliorations et évolutions futures
 
 ### Navigation

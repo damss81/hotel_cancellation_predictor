@@ -89,7 +89,7 @@ st.markdown("""
     Données utilisées : <br>
     - Source des données : plusieurs fichiers .csv relatifs aux réservations, aux événements, aux données concurrents et du marché issues des PMS, du scrapping des concurrents, d'API météo<br>
     - Nature des données : plusieurs fichiers fournis par hôtels, sauf un fichier commun Marchés.csv<br>
-    - Volume approximatif : 6,11 Go<br>
+    - Volume approximatif : 4.6 Go<br>
     </div>
 """, unsafe_allow_html=True)
 
