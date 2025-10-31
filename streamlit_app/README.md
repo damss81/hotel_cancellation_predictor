@@ -14,8 +14,8 @@ streamlit_app/
 │   ├── 1_Contexte.py           # Présentation du projet
 │   ├── 2_Exploration.py        # Analyse exploratoire
 │   ├── 3_Modélisation.py       # Résultats des modèles
-│   ├── 4_Conclusion.py         # Synthèse
-│   └── 5_Perspectives.py       # Améliorations futures
+│   ├── 4_Prédiction.py         # Prédiction Test
+│   └── 5_Conclusion.py       # Synthèse & Améliorations futures
 │
 ├── data/                           # Dossier des fichiers Parquet
 │   ├── README.md                   # Documentation du dossier data
