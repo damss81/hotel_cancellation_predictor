@@ -57,20 +57,37 @@ JAN25_EAXESS/
 │   │   ├── 3_Modélisation.py         # Résultats et métriques
 │   │   ├── 4_Prédiction.py           # Démo prédiction
 │   │   └── 5_Conclusion.py           # Recommandations et roadmap
-│   └── utils.py                       # Fonctions utilitaires
-├── models/                            # Modèles ML et API
-│   ├── train_model.py                # Script d'entraînement
-│   ├── preparation_ml.py             # Préparation des données
-│   ├── PKL/                          # Modèles entraînés (fichiers .pkl)
-│   └── Api/                          # API FastAPI pour prédictions
-│       ├── main.py                   # Point d'entrée API
-│       ├── schemas.py                # Schémas Pydantic
-│       └── model_loader.py           # Chargement du modèle
-├── biblio/                           # Documentation et bibliographie
-├── Rapport EAXESS.pdf                # Rapport final du projet
-├── requirements.txt                  # Dépendances Python
-├── pyproject.toml                    # Configuration projet (uv)
-└── environment.yml                   # Environnement Conda
+│   ├── utils.py                       # Fonctions utilitaires
+│   ├── data/                          # Données pour l'application Streamlit
+│   └── requirements.txt               # Dépendances spécifiques Streamlit
+├── Api/                               # API FastAPI pour prédictions
+│   ├── main.py                        # Point d'entrée API
+│   ├── models.py                      # Modèles Pydantic pour validation
+│   ├── prediction_service.py          # Service de prédiction
+│   ├── models/                        # Modèles ML entraînés et préprocesseurs
+│   │   ├── model_annulation_hotel.joblib    # Modèle Random Forest
+│   │   ├── scaler.joblib              # Scaler pour normalisation
+│   │   ├── label_encoders.joblib      # Encodeurs de labels
+│   │   ├── one_hot_encoders.joblib    # Encodeurs one-hot
+│   │   └── feature_columns.joblib     # Colonnes de features
+│   ├── Dockerfile                     # Configuration Docker
+│   ├── requirements.txt               # Dépendances API
+│   ├── test_api.py                    # Tests de l'API
+│   ├── example_reservation.json       # Exemple de requête
+│   ├── start_server.sh                # Script de démarrage (Linux/Mac)
+│   ├── start_server.bat               # Script de démarrage (Windows)
+│   └── README.md                      # Documentation API
+├── data/                              # Données traitées
+│   └── processed/                     # Données préparées pour le ML
+│       ├── train_prepared.parquet     # Données d'entraînement
+│       └── test_prepared.parquet      # Données de test
+├── biblio/                            # Documentation et bibliographie
+├── Rapport/                           # Rapport du projet
+│   └── Rapport Revenue Pilot (ex EAXESS).pdf
+├── requirements.txt                   # Dépendances Python principales
+├── pyproject.toml                     # Configuration projet (uv)
+├── environment.yml                    # Environnement Conda
+└── uv.lock                            # Lock file pour uv
 
 ```
 
@@ -176,7 +193,6 @@ L'application présente:
 
 ## Documentation
 
-- **Rapport complet**: `Rapport Revenue Pilot (ex EAXESS).pdf` (70 pages)
 - **Application de présentation**: `streamlit_app/` (présentation interactive pour soutenance)
 - **Notebooks commentés**: `notebooks/` (pipeline reproductible avec explications)
 
