@@ -17,10 +17,31 @@ streamlit_app/
 │   ├── 4_Prédiction.py         # Prédiction Test
 │   └─── 5_Conclusion.py       # Synthèse & Améliorations futures
 │
-├── data/                           # Dossier des fichiers Parquet
-│   ├── README.md                   # Documentation du dossier data
-│   ├── data_exploration.parquet    # (à ajouter)
-│   └── model_results.parquet       # (à ajouter)
+├── data/                                       # Dossier des fichiers Parquet & Modèles
+│   ├── README.md                               # Documentation du dossier data
+│   ├── config.toml                             # 
+│   ├── data_exploration.parquet                #
+│   ├── DataCompleteExactFiltered_H22.parquet   # 
+│   ├── models_comparison.parquet               #
+│   ├── phase1_search_results.parquet           #
+│   ├── phase2_search_results.parquet           # 
+│   ├── Test_ExactFiltered_H22.parquet          # 
+│   ├── Train_ExactFiltered_H22.parquet         # 
+│   ├── models                                  # Dossier des modèles (joblib)
+│       ├── background_wf.joblib
+│       ├── feature_columns.joblib
+│       ├── label_encoders.joblib
+│       ├── model_annulation_hotel.joblib
+│       ├── model_rf.joblib
+│       ├── one_hot_encoders.joblib
+│       ├── scaler.joblib
+│       ├── selected_cols.joblib
+│       ├── selector_skb.joblib
+│       ├── shap_explainer.joblib
+│       ├── shap_values.joblib
+
+
+
 │
 └── README.md                       # Ce fichier
 ```
