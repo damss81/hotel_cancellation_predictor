@@ -31,13 +31,13 @@ streamlit_app/
 │       ├── background_wf.joblib
 │       ├── feature_columns.joblib
 │       ├── label_encoders.joblib
-│       ├── model_annulation_hotel.joblib
-│       ├── model_rf.joblib
+│       ├── model_annulation_hotel.joblib       # https://drive.google.com/file/d/1kevymo55nPki-A-7tiHc3pfcn8qhzdaw/view?usp=share_link
+│       ├── model_rf.joblib                     # https://drive.google.com/file/d/1kevymo55nPki-A-7tiHc3pfcn8qhzdaw/view?usp=share_link
 │       ├── one_hot_encoders.joblib
 │       ├── scaler.joblib
 │       ├── selected_cols.joblib
 │       ├── selector_skb.joblib
-│       ├── shap_explainer.joblib
+│       ├── shap_explainer.joblib               # https://drive.google.com/file/d/1kevymo55nPki-A-7tiHc3pfcn8qhzdaw/view?usp=share_link
 │       ├── shap_values.joblib
 
 
